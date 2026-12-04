@@ -13,6 +13,9 @@
     "baseUrl": "https://www.aaronschlossberg.com",
     "applicationName": "Aaron Schlossberg’s Universe",
     "themeColor": "#8a2f3f",
+    "supportRegistry": {
+        "apiUrl": "https://rxikvfjahcmezpbkbcpt.supabase.co/functions/v1/support-registry"
+    },
     "pinterestDomainVerify": "52b00b635022ac45300143d277f42d6d",
     "websiteLaunchesVerification": "60b89e806e8b50b37b556ae03d65c9b4",
     "xHandle": "@aschloss04",
@@ -40,7 +43,11 @@
         "youtube": "https://www.youtube.com/@aaron.schlossberg",
         "github": "https://github.com/aaronschlossberg?tab=repositories",
         "threads": "https://www.threads.com/@aaron_schlossberg",
-        "myspace": "https://myspace.com/aaronschlossberg/"
+        "myspace": "https://myspace.com/aaronschlossberg/",
+        "amazonWishlist": "https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/",
+        "steamWishlist": "https://store.steampowered.com/wishlist/id/lord-helix/",
+        "paypal": "https://paypal.me/AaronSchlossberg",
+        "venmo": "https://venmo.com/u/aaronschlossberg"
     },
     "googleAnalyticsId": "G-S79QQLPWG0"
 }

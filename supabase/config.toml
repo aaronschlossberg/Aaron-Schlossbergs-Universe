@@ -1,0 +1,4 @@
+project_id = "aaron-schlossbergs-universe"
+
+[functions.support-registry]
+verify_jwt = false

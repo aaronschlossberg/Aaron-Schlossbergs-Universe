@@ -737,6 +737,16 @@
         "robots": "noindex, follow",
         "canonical": false
     },
+    "/support/": {
+        "title": "Support Aaron Schlossberg’s Universe",
+        "description": "Support Aaron L. Schlossberg’s writing, websites, creative projects, and experiments through gift wishlists, optional tips, sharing, and other ways to help.",
+        "breadcrumbLabel": "Support",
+        "schemaType": "WebPage",
+        "aboutPerson": true,
+        "extraScripts": [
+            "/assets/js/pages/support.js"
+        ]
+    },
     "/education/": {
         "title": "Education | Aaron Schlossberg’s Universe",
         "description": "Explore Aaron Schlossberg’s education, from early childhood and Hebrew Academy to Pathways, Muhlenberg College, and lifelong learning.",
