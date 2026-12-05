@@ -123,7 +123,7 @@ revoke all on table public.support_item_links from public, anon, authenticated;
 revoke all on table public.support_claims from public, anon, authenticated;
 revoke all on table public.support_claim_events from public, anon, authenticated;
 
-grant select on table public.support_items to service_role;
+grant select, update on table public.support_items to service_role;
 grant select on table public.support_item_links to service_role;
 grant select, insert, update on table public.support_claims to service_role;
 grant select, insert, delete on table public.support_claim_events to service_role;
