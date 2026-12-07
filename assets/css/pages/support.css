@@ -215,7 +215,12 @@
 
 .support-option-card .support-button {
     grid-column: 1 / -1;
-    width: 100%;
+    width: min(100%, 18rem);
+    min-height: 42px;
+    box-sizing: border-box;
+    justify-self: center;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.95rem;
 }
 
 .support-option-card h3,
@@ -232,18 +237,28 @@
 
 .support-option-mark {
     display: inline-grid;
-    width: 3rem;
-    height: 3rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    box-sizing: border-box;
     place-items: center;
+    padding: 0.68rem;
     border-radius: 14px;
     background: var(--accent);
-    color: #ffffff;
-    font-size: 1.35rem;
-    font-weight: 700;
+}
+
+.support-option-mark img {
+    display: block;
+    width: 1.9rem;
+    max-width: none;
+    height: 1.9rem;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: contain;
 }
 
 .support-option-card-amazon .support-option-mark {
-    background: #cf6b00;
+    background: #ff9900;
 }
 
 .support-option-card-steam .support-option-mark {
@@ -251,11 +266,16 @@
 }
 
 .support-option-card-paypal .support-option-mark {
-    background: #0759a5;
+    background: #003087;
 }
 
 .support-option-card-venmo .support-option-mark {
-    background: #008cce;
+    padding-inline: 0.42rem;
+    background: #008cff;
+}
+
+.support-option-card-venmo .support-option-mark img {
+    width: 2.35rem;
 }
 
 .support-registry-explainer {
