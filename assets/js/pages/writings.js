@@ -871,16 +871,6 @@
                         rawIndex
                     );
 
-                if (
-                    !preparedIndex
-                        .pieces.length
-                ) {
-                    throw new Error(
-                        "The search index does " +
-                        "not contain any pieces."
-                    );
-                }
-
                 const indexedPiecesById =
                     new Map(
                         preparedIndex.pieces

@@ -517,12 +517,6 @@
                         await response.json()
                     );
 
-                if (!prepared.items.length) {
-                    throw new Error(
-                        "The knowledge index is empty."
-                    );
-                }
-
                 items = prepared.items;
                 config = prepared.config;
                 fieldDefinitions =
