@@ -1,5 +1,5 @@
 -- Aaron Schlossberg's Universe: cross-store support registry
--- Run this file once in the Supabase SQL Editor.
+-- Run this file in the Supabase SQL Editor to install or update the registry.
 --
 -- Security model:
 --   * The browser never connects to these tables directly.
@@ -33,6 +33,12 @@ create table if not exists public.support_items (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
+
+-- Public Throne item pages for gifts with checkout on Throne.
+alter table public.support_items
+    add column if not exists throne_url text unique check (
+        throne_url ~ '^https://throne[.]com/[A-Za-z0-9_.-]+/item/[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}/?$'
+    );
 
 create table if not exists public.support_item_links (
     id uuid primary key default gen_random_uuid(),
@@ -153,6 +159,7 @@ begin
             item.image_url,
             item.priority,
             item.sort_order,
+            item.throne_url,
             item.quantity_wanted - coalesce(claimed.claim_count, 0) as available_quantity,
             (
                 select coalesce(
@@ -168,7 +175,7 @@ begin
                     '[]'::jsonb
                 )
                 from public.support_item_links as link
-                where link.item_id = item.id and link.active
+                where link.item_id = item.id and link.active and item.throne_url is null
             ) as links
         from public.support_items as item
         left join (
@@ -180,10 +187,13 @@ begin
         ) as claimed on claimed.item_id = item.id
         where item.active
           and item.quantity_wanted > coalesce(claimed.claim_count, 0)
-          and exists (
-              select 1
-              from public.support_item_links as active_link
-              where active_link.item_id = item.id and active_link.active
+          and (
+              item.throne_url is not null
+              or exists (
+                  select 1
+                  from public.support_item_links as active_link
+                  where active_link.item_id = item.id and active_link.active
+              )
           )
     ) as available_item;
 
@@ -220,7 +230,7 @@ begin
     select item.*
     into selected_item
     from public.support_items as item
-    where item.id = p_item_id and item.active
+    where item.id = p_item_id and item.active and item.throne_url is null
     for update;
 
     if not found then

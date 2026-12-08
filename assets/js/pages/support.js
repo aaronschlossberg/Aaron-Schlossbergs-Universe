@@ -9,6 +9,7 @@
         status: document.querySelector("[data-support-status]"),
         empty: document.querySelector("[data-support-empty]"),
         controls: document.querySelector("[data-support-controls]"),
+        retailerInstructions: document.querySelector("[data-support-retailer-instructions]"),
         search: document.querySelector("[data-support-search]"),
         category: document.querySelector("[data-support-category]"),
         claimsSection: document.querySelector("[data-support-claims-section]"),
@@ -202,29 +203,19 @@
         )].join(", ");
     }
 
-    function createGiftCard(item) {
-        const card = makeElement("article", "support-gift-card");
-        const content = makeElement("div", "support-gift-content");
-        const meta = makeElement("div", "support-gift-meta");
-        const priority = makeElement(
-            "span",
-            "support-chip support-chip-priority",
-            priorityLabel(Number(item.priority))
-        );
-        const category = makeElement("span", "support-chip", item.category || "Other");
-        const title = makeElement("h3", "", item.title);
-        const description = makeElement(
-            "p",
-            "support-gift-description",
-            item.description || "A gift idea from Aaron’s cross-store list."
-        );
-        const retailers = retailerSummary(item.links || []);
-        const retailerLine = makeElement(
-            "p",
-            "support-gift-retailers",
-            retailers ? `Available from: ${retailers}` : "Purchase options available"
-        );
+    function createGiftFooter(item, throneUrl) {
         const footer = makeElement("div", "support-gift-footer");
+
+        if (throneUrl) {
+            const link = makeElement("a", "support-button support-button-primary", "View Gift on Throne");
+            link.href = throneUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.setAttribute("aria-label", `View Gift on Throne — ${item.title}`);
+            footer.append(link);
+            return footer;
+        }
+
         const priceGroup = makeElement("div");
         const price = minimumPrice(item.links || []);
         const priceText = price
@@ -246,10 +237,42 @@
 
         reserve.type = "button";
         reserve.addEventListener("click", () => reserveItem(item, reserve));
-        meta.append(priority, category);
         priceGroup.append(priceElement, quantity);
         footer.append(priceGroup, reserve);
-        content.append(meta, title, description, retailerLine, footer);
+        return footer;
+    }
+
+    function createGiftCard(item) {
+        const card = makeElement("article", "support-gift-card");
+        const content = makeElement("div", "support-gift-content");
+        const meta = makeElement("div", "support-gift-meta");
+        const priority = makeElement(
+            "span",
+            "support-chip support-chip-priority",
+            priorityLabel(Number(item.priority))
+        );
+        const category = makeElement("span", "support-chip", item.category || "Other");
+        const title = makeElement("h3", "", item.title);
+        const description = makeElement(
+            "p",
+            "support-gift-description",
+            item.description || "A gift idea from Aaron’s cross-store list."
+        );
+        const throneUrl = safeUrl(item.throne_url);
+
+        meta.append(priority, category);
+        content.append(meta, title, description);
+
+        if (!throneUrl) {
+            const retailers = retailerSummary(item.links || []);
+            content.append(makeElement(
+                "p",
+                "support-gift-retailers",
+                retailers ? `Available from: ${retailers}` : "Purchase options available"
+            ));
+        }
+
+        content.append(createGiftFooter(item, throneUrl));
         card.append(imageForItem(item), content);
 
         return card;
@@ -264,6 +287,7 @@
                 item.title,
                 item.description,
                 item.category,
+                item.throne_url ? "Throne" : "",
                 ...links.map(link => link.retailer)
             ].join(" ").toLocaleLowerCase();
             const categoryMatch = !state.category || item.category === state.category;
@@ -302,6 +326,9 @@
     async function loadItems() {
         const payload = await callRegistry();
         state.items = Array.isArray(payload.items) ? payload.items : [];
+        if (ui.retailerInstructions) {
+            ui.retailerInstructions.hidden = state.items.every(item => item.throne_url);
+        }
         populateCategories();
         ui.controls.hidden = false;
         clearStatus();
@@ -521,7 +548,7 @@
 
             if (!state.apiUrl) {
                 setStatus(
-                    "The cross-store gift list is being connected. The Amazon and Steam wishlists above are available now.",
+                    "The cross-store gift list is being connected. The wishlists linked above are available now.",
                     "setup"
                 );
                 return;
@@ -531,7 +558,7 @@
         } catch (error) {
             console.error("Support registry failed to load.", error);
             setStatus(
-                "The cross-store gift list is temporarily unavailable. The Amazon and Steam wishlists above still work.",
+                "The cross-store gift list is temporarily unavailable. You can browse the wishlists linked above.",
                 "error"
             );
         }

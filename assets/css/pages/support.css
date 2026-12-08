@@ -481,6 +481,10 @@
     font-size: 0.92rem;
 }
 
+.support-gift-footer .support-button:only-child {
+    flex: 1;
+}
+
 .support-claim-list {
     display: grid;
     gap: 0.8rem;
