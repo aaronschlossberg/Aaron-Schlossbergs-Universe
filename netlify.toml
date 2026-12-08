@@ -4,3 +4,10 @@
 
 [build.environment]
     NODE_VERSION = "22"
+
+[functions]
+    directory = "netlify/functions"
+    node_bundler = "esbuild"
+
+[functions."site-desk"]
+    external_node_modules = ["@netlify/blobs", "cheerio"]

@@ -10,6 +10,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "cheerio";
 import { renderRelatedWritings } from "./render-related-writings.mjs";
+import { prepareSiteDeskOutput, removeUnpublishedLinks } from "./site-desk-build.mjs";
+import { orderedByRoute } from "./site-desk-layout.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(
     fileURLToPath(import.meta.url)
@@ -19,7 +21,7 @@ const OUTPUT_ROOT = path.join(SITE_ROOT, "_site");
 const SITE_ORIGIN = "https://www.aaronschlossberg.com";
 
 const WRITINGS_PAGE = path.join(
-    SITE_ROOT,
+    OUTPUT_ROOT,
     "writings",
     "index.html"
 );
@@ -124,6 +126,8 @@ const EXCLUDED_ROOT_ENTRIES = new Set([
     "_site",
     "authoring",
     "content",
+    "netlify",
+    ".netlify",
     "netlify.toml",
     "node_modules",
     "package-lock.json",
@@ -437,13 +441,13 @@ function replaceActivePlaceholder(html, id, partial) {
         );
 }
 
-async function renderOutputPartials() {
+async function renderOutputPartials(hidden) {
     const partialDirectory =
         path.join(SITE_ROOT, "_partials");
 
     const partials = {
         "header-placeholder": await readFile(
-            path.join(partialDirectory, "header.html"),
+            path.join(OUTPUT_ROOT, "_partials", "header.html"),
             "utf8"
         ),
 
@@ -484,7 +488,8 @@ async function renderOutputPartials() {
             );
         }
 
-        await writeFile(filename, html, "utf8");
+        const isSitemap = filename === path.join(OUTPUT_ROOT, "site-map/index.html");
+        await writeFile(filename, removeUnpublishedLinks(html, hidden, isSitemap), "utf8");
     }
 }
 
@@ -507,12 +512,6 @@ async function buildWritingsIndex() {
     const cards = $catalog(
         "[data-writing-card]"
     ).toArray();
-
-    if (!cards.length) {
-        throw new Error(
-            "No live [data-writing-card] elements were found."
-        );
-    }
 
     const pieces = [];
     const relatedPages = [];
@@ -843,7 +842,7 @@ function validateInfoMetadata(
     }
 }
 
-async function buildInfoSprawlingsIndex() {
+async function buildInfoSprawlingsIndex(release) {
     const [entries, configText] =
         await Promise.all([
             readdir(
@@ -907,6 +906,11 @@ async function buildInfoSprawlingsIndex() {
         const url = pathnameFromHref(
             metadata.url
         );
+
+        if (release.hidden.has(url)) {
+            await rm(path.join(OUTPUT_ROOT, "data/info-sprawlings", filename));
+            continue;
+        }
 
         if (
             seenIds.has(metadata.id) ||
@@ -1143,7 +1147,8 @@ async function buildInfoSprawlingsIndex() {
                     : []
         },
 
-        items
+        items: orderedByRoute(items.map(item => ({ route: item.url, item })), release.order.info)
+            .map(({ item }) => item)
     };
 
     await writeGeneratedIndex(
@@ -1258,14 +1263,16 @@ async function buildSiteSearchIndex(
 }
 
 await copyStaticSite();
-await renderOutputPartials();
+const release = await prepareSiteDeskOutput(OUTPUT_ROOT);
+await renderOutputPartials(release.hidden);
+await cp(path.join(SITE_ROOT, "authoring/online"), path.join(OUTPUT_ROOT, "admin"), { recursive: true });
 
 const [
     writingsIndex,
     infoIndex
 ] = await Promise.all([
     buildWritingsIndex(),
-    buildInfoSprawlingsIndex()
+    buildInfoSprawlingsIndex(release)
 ]);
 
 const siteIndex =

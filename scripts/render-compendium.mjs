@@ -312,6 +312,14 @@ for (const entry of entries) {
         } } : {}),
         generatedBy: OWNER
     };
+    const desk = pages[url]?.siteDesk;
+    if (desk) {
+        generatedMetadata[url].siteDesk = desk;
+        for (const [field, value] of Object.entries(desk.metadata || {})) {
+            if (value === null) delete generatedMetadata[url][field];
+            else generatedMetadata[url][field] = value;
+        }
+    }
 }
 
 // Only remove stale pages that this generator owns.

@@ -306,8 +306,10 @@ function pageMain(document, body, author, shareDialog, pages) {
     </main>`;
 }
 
-export function renderPage(document, { config, pages = {}, preview = false, header = "", footer = "", shareDialog = "" }) {
-    const { html, images } = renderBody(document.body, { preview });
+export function renderPage(document, { config, pages = {}, preview = false, header = "", footer = "", shareDialog = "", bodyHtml }) {
+    const { html, images } = bodyHtml === undefined
+        ? renderBody(document.body, { preview })
+        : { html: bodyHtml, images: [] };
     const writing = document.type === "writing";
     const head = preview ? `
     <meta charset="utf-8">
