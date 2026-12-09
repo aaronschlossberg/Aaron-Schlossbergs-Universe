@@ -1,3 +1,5 @@
+import { createBodyEditor, previewBody } from "./body-editor.js";
+
 const $ = id => document.getElementById(id);
 const form = $("page-form");
 const fields = [...form.querySelectorAll("[name]")];
@@ -12,6 +14,8 @@ const typeName = { writing: "Writing", info: "Info Sprawling", page: "Page" };
 const kindPath = { writing: "/writings/", info: "/projects/info-sprawlings/" };
 const emptyPage = () => ({ data: null, draftRevision: null, revision: null, draftBase: null, exists: false, published: false });
 const state = { section: "writings", catalog: null, current: null, route: "", type: "", dirty: false, busy: false, menu: null, order: null };
+const bodyEditor = createBodyEditor($("page-body"), setDirty);
+let previewRequest = 0;
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -150,7 +154,7 @@ function showPageState() {
     }
 }
 
-function showEditor(page, route, type) {
+function showEditor(page, route, type, { preserveBodyHistory = false } = {}) {
     state.current = page;
     state.route = route;
     state.type = page.data?.type || type;
@@ -161,6 +165,7 @@ function showEditor(page, route, type) {
         if (field.type === "checkbox") field.checked = value !== false;
         else field.value = value ?? "";
     }
+    bodyEditor.reset({ preserveHistory: preserveBodyHistory });
     if (!page.data && state.type === "writing") form.elements.writingTypes.value = "essay";
 
     $("editor-title").textContent = page.data?.title || "New " + typeName[state.type].toLowerCase();
@@ -220,7 +225,7 @@ async function saveDraft() {
         revision: current.draftRevision ? current.draftBase : current.revision,
         draftRevision: current.draftRevision
     });
-    showEditor(page, target.route, state.type);
+    showEditor(page, target.route, state.type, { preserveBodyHistory: true });
     return page;
 }
 
@@ -230,6 +235,7 @@ function resultStatus(result, message) {
 }
 
 function switchBody(view) {
+    const request = ++previewRequest;
     $("html-editor").hidden = view !== "edit";
     const preview = $("preview");
     preview.hidden = view !== "preview";
@@ -238,16 +244,16 @@ function switchBody(view) {
     }
     if (view !== "preview") return;
 
-    const content = document.createElement("template");
-    content.innerHTML = $("page-body").value;
-    for (const node of content.content.querySelectorAll("script, iframe, form, style, object, embed, base, meta, link, template, svg")) node.remove();
-    for (const node of content.content.querySelectorAll("*")) {
-        for (const attribute of [...node.attributes]) {
-            if (/^on|^(?:href|srcdoc|style)$/i.test(attribute.name)) node.removeAttribute(attribute.name);
-        }
-    }
-    preview.srcdoc = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/admin/desk.css">'
-        + '<article class="copy-preview">' + content.innerHTML + "</article>";
+    const documentStart = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/admin/desk.css">';
+    const render = html => {
+        if (request === previewRequest) preview.srcdoc = documentStart + '<article class="copy-preview">' + html + "</article>";
+    };
+    render("<p>Loading preview…</p>");
+    previewBody($("page-body").value).then(render).catch(error => {
+        if (request !== previewRequest) return;
+        status(error.message, "error");
+        render("<p>Check the content and try the preview again.</p>");
+    });
 }
 
 function move(items, index, direction, render) {
@@ -400,26 +406,6 @@ form.addEventListener("input", event => {
 for (const button of document.querySelectorAll("[data-editor-view]")) {
     button.addEventListener("click", () => switchBody(button.dataset.editorView));
 }
-const markup = {
-    paragraph: ["<p>", "</p>", "Paragraph"],
-    heading: ["<h2>", "</h2>", "Heading"],
-    bold: ['<span class="bold-text">', "</span>", "Bold text"],
-    italic: ['<span class="italic-text">', "</span>", "Italic text"],
-    link: ['<a href="https://">', "</a>", "Link text"]
-};
-for (const button of document.querySelectorAll("[data-format]")) {
-    button.addEventListener("click", () => {
-        const body = $("page-body");
-        const [start, end, placeholder] = markup[button.dataset.format];
-        const { selectionStart, selectionEnd } = body;
-        const selection = body.value.slice(selectionStart, selectionEnd) || placeholder;
-        body.setRangeText(start + selection + end, selectionStart, selectionEnd, "end");
-        body.focus();
-        body.setSelectionRange(selectionStart + start.length, selectionStart + start.length + selection.length);
-        setDirty();
-    });
-}
-
 function saveFromEditor() {
     return run(async () => {
         status("Saving private draft…");

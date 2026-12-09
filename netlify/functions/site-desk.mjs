@@ -8,6 +8,7 @@ import {
     readPage, requireRoute, snapshot, unpublish, validateAddress
 } from "../site-desk/content.mjs";
 import { github } from "../site-desk/github.mjs";
+import { readDeskImage, serveDeskImage, uploadDeskImage } from "../site-desk/media.mjs";
 
 export const config = { path: ["/admin/api", "/admin/sign-in", "/admin/auth/callback", "/admin/sign-out"] };
 
@@ -144,7 +145,9 @@ async function writeApi(request, git, store) {
 
     if (!state.draftRevision) throw new DeskError("Save the draft before publishing.", 404);
     requireRevision(state.revision, state.draftBase, "The source changed after this draft was opened. Copy your edits, reopen the current page, and apply them there.");
-    const changes = await publication(site, route, current, normalizeForm(state.data, current));
+    const changes = await publication(
+        site, route, current, normalizeForm(state.data, current), file => readDeskImage(store, file)
+    );
     const result = await commit(git, site, "Publish " + route, changes);
     // Publication succeeded even if another tab edited the draft while GitHub was committing.
     let draftClosed = false;
@@ -175,9 +178,15 @@ export function makeHandler({
             if (!["GET", "POST"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
             if (request.method === "POST") requireSameOrigin(request, settings);
             const admin = await requireAdmin(request, settings);
-            if (request.method === "GET" && url.searchParams.get("view") === "session") return json(admin);
-            const git = makeGit(settings);
+            const view = url.searchParams.get("view");
+            if (request.method === "GET" && view === "session") return json(admin);
             const store = makeStore();
+            if (view === "media") {
+                return request.method === "GET"
+                    ? await serveDeskImage(store, url.searchParams.get("file") || "", messageHeaders)
+                    : json(await uploadDeskImage(request, store), 201);
+            }
+            const git = makeGit(settings);
             return request.method === "GET"
                 ? await readApi(url, git, store)
                 : await writeApi(request, git, store);

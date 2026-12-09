@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { load } from "cheerio";
 import { makeHandler } from "../netlify/functions/site-desk.mjs";
 import { prepareSiteDeskOutput } from "../scripts/site-desk-build.mjs";
 import {
@@ -21,6 +22,7 @@ const env = {
 function fixtures() {
     const files = new Map();
     const blobs = new Map();
+    const images = new Map();
     let head = 0;
     let writing = 0;
     let changes = null;
@@ -50,6 +52,12 @@ function fixtures() {
         }
     };
     const store = {
+        get: async key => images.get(key) ?? null,
+        set: async (key, bytes) => {
+            if (images.has(key)) return { modified: false };
+            images.set(key, bytes);
+            return { modified: true };
+        },
         list: async () => ({ blobs: [...blobs].map(([key, value]) => ({ key, etag: value.etag })) }),
         getMetadata: async key => blobs.get(key) ? { metadata: blobs.get(key).metadata } : null,
         getWithMetadata: async key => blobs.get(key) ?? null,
@@ -223,4 +231,66 @@ test("private drafts, canonical content, ordering and publication state work tog
     response = await post({ action: "publish", route: existingRoute, draftRevision: stale.draftRevision });
     assert.equal(response.status, 409);
     assert.equal((await (await get("view=page&route=" + existingRoute)).json()).data.title, "Autumn draft");
+});
+
+test("the online toolbar prepares footnotes and equations and publishes draft images with the page", async context => {
+    mockIdentity(context);
+    const fixture = fixtures();
+    const service = makeHandler({ env, makeGit: () => fixture.git, makeStore: () => fixture.store });
+    const cookie = "__Host-asu-desk-session=approved";
+    const post = input => service(request("/admin/api", { cookie, input }));
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pV8AAAAASUVORK5CYII=", "base64");
+    const upload = (session = {}) => new Request(ORIGIN + "/admin/api?view=media", {
+        method: "POST",
+        headers: { origin: ORIGIN, "content-type": "image/png", ...session },
+        body: png
+    });
+    assert.equal((await service(upload())).status, 401);
+    const uploaded = await service(upload({ cookie }));
+    assert.equal(uploaded.status, 201, await uploaded.clone().text());
+    const { url } = await uploaded.json();
+    const file = url.split("/").pop();
+    const imageRequest = "/admin/api?view=media&file=" + file;
+    assert.equal(fixture.files.has(url.slice(1)), false);
+    assert.equal((await service(request(imageRequest))).status, 401);
+    const preview = await service(request(imageRequest, { cookie }));
+    assert.equal(preview.headers.get("content-type"), "image/png");
+    assert.deepEqual(Buffer.from(await preview.arrayBuffer()), png);
+
+    const route = "/writings/toolbar-formatting/";
+    const body = `<p>Text with a <span class="underlined-text">mark</span> and <s>old text</s>.
+        <sup data-site-desk-footnote="Second note" data-source="https://example.com/">[Footnote]</sup>
+        <span data-site-desk-latex="x^2">x^2</span></p>
+        <ul><li>A list item</li></ul>
+        <figure class="writing-figure"><img src="${url}" alt="A test image" data-site-desk-image><figcaption>A caption</figcaption></figure>
+        <section class="writing-footnotes"><h2>Footnotes</h2><ol><li id="note-1">First note</li></ol></section>`;
+    const value = { type: "writing", title: "Toolbar preview", description: "Distinct description for the Site Desk toolbar test.",
+        writingTypes: "essay", body };
+    const savedResponse = await post({ action: "save", route, value, revision: null, draftRevision: null });
+    assert.equal(savedResponse.status, 200, await savedResponse.clone().text());
+    assert.equal(fixture.lastCommit(), null);
+    const saved = await savedResponse.json();
+    assert.equal(saved.data.body, body);
+    const published = await post({ action: "publish", route, draftRevision: saved.draftRevision });
+    assert.equal(published.status, 200, await published.clone().text());
+    assert.deepEqual(fixture.lastCommit().updates.get(url.slice(1)), png);
+    const $ = load(fixture.files.get("writings/toolbar-formatting/index.html"));
+    assert.equal($("main .underlined-text").text(), "mark");
+    assert.equal($("main s").text(), "old text");
+    assert.equal($("main math").length, 1);
+    assert.equal($("main .writing-footnotes").length, 1);
+    assert.equal($("#note-1").text(), "First note");
+    assert.equal($("#desk-ref-2 a").attr("href"), "#desk-note-2");
+    assert.equal($("#desk-note-2 .writing-footnote-back").attr("href"), "#desk-ref-2");
+    assert.equal($('img[alt="A test image"]').attr("src"), url);
+
+    const opened = await (await service(request("/admin/api?view=page&route=" + route, { cookie }))).json();
+    const revised = await (await post({ action: "save", route, revision: opened.revision, draftRevision: null,
+        value: { ...opened.data, body: opened.data.body + "<p>Another paragraph.</p>" } })).json();
+    const republished = await post({ action: "publish", route, draftRevision: revised.draftRevision });
+    assert.equal(republished.status, 200, await republished.clone().text());
+    const updated = load(fixture.files.get("writings/toolbar-formatting/index.html"));
+    assert.equal(updated("#desk-note-2").length, 1);
+    assert.equal(updated("main math").length, 1);
+    assert.equal(fixture.lastCommit().updates.has(url.slice(1)), false);
 });

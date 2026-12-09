@@ -1,5 +1,6 @@
 import { getSchema } from "@tiptap/core";
 import { renderToHTMLString } from "@tiptap/static-renderer/pm/html-string";
+import { escapeHtml as escape, imageUrl } from "./content-format.mjs";
 import { normalizeHtmlTypography, normalizeSlashSpacing } from "../scripts/site-typography.mjs";
 import {
     DOCUMENT_ID, IMAGE_FILE, RESERVED_ROOT, SLUG, TYPES, WRITING_TYPES,
@@ -17,13 +18,7 @@ const schema = getSchema(editorExtensions);
 
 export const CONTENT_CSS = "/assets/css/components/authoring-content.css";
 export const WRITING_SCRIPT = "/assets/js/pages/writing-piece.js";
-export const imageUrl = file => `/assets/img/authoring/${file}`;
-
-export function escape(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[character]));
-}
+export { escape, imageUrl };
 
 function field(value, label, max) {
     if (value == null) return "";

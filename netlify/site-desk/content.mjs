@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { load } from "cheerio";
 import { CONTENT_CSS, renderPage, WRITING_SCRIPT, writingCard } from "../../authoring/documents.mjs";
 import { sectionValue } from "../../authoring/editor-schema.mjs";
+import { deskImageFile, renderDeskBody } from "../../authoring/site-desk-body.mjs";
 import { normalizeHtmlTypography, normalizeSlashSpacing } from "../../scripts/site-typography.mjs";
 import {
     escapeHtml as esc, ESSENTIAL_PAGES, fragments, htmlOptions, INFO_DIRECTORY, innerSource, jsonText,
@@ -168,15 +169,19 @@ function protectedMarkup($) {
     return features;
 }
 
-function validateBody(body, previous) {
-    const newer = load(body, htmlOptions, false);
-    const existing = load(previous || "", htmlOptions, false);
+function validateBodyIds($) {
     const seen = new Set();
-    for (const node of newer("[id]").toArray()) {
-        const id = newer(node).attr("id");
+    for (const node of $("[id]").toArray()) {
+        const id = $(node).attr("id");
         if (seen.has(id)) throw new DeskError("Page content has a duplicate HTML ID: " + id + ".");
         seen.add(id);
     }
+}
+
+function validateBody(body, previous) {
+    const newer = load(body, htmlOptions, false);
+    const existing = load(previous || "", htmlOptions, false);
+    validateBodyIds(newer);
     const allowed = protectedMarkup(existing);
     for (const item of protectedMarkup(newer)) {
         const index = allowed.indexOf(item);
@@ -195,7 +200,7 @@ function bodyLinks(body) {
         ["href", "src", "poster"].map(name => $(node).attr(name)).filter(Boolean)));
 }
 
-async function validateLinks(site, route, urls) {
+async function validateLinks(site, route, urls, changes, readImage) {
     const assets = new Set();
     for (const link of urls) {
         let url;
@@ -220,8 +225,13 @@ async function validateLinks(site, route, urls) {
     }
     if (assets.size > 30) throw new DeskError("Publish at most 30 new local asset links at a time.");
     const results = await Promise.all([...assets].map(async file => [file, await site.exists(file)]));
-    const missing = results.find(([, exists]) => !exists);
-    if (missing) throw new DeskError("The linked site file does not exist: /" + missing[0] + ".");
+    for (const [path, exists] of results) {
+        if (exists) continue;
+        const file = deskImageFile("/" + path);
+        const bytes = file ? await readImage(file) : null;
+        if (!bytes) throw new DeskError("The linked site file does not exist: /" + path + ".");
+        changes.set(path, Buffer.from(bytes));
+    }
 }
 
 export async function validateAddress(site, route, type) {
@@ -415,7 +425,7 @@ function publicMetadata(current, data, config, image, document) {
     return page;
 }
 
-export async function publication(site, route, current, data) {
+export async function publication(site, route, current, data, readImage = async () => null) {
     if (!data.title || !data.description) throw new DeskError("Add a title and a search description before publishing.");
     if (Object.entries(site.pages).some(([url, page]) =>
         url !== route && page.description.trim().toLowerCase() === data.description.toLowerCase())) {
@@ -423,7 +433,17 @@ export async function publication(site, route, current, data) {
     }
     if (!current) await validateAddress(site, route, data.type);
     const bodyChanged = data.body !== null && data.body !== current?.data.body;
-    if (bodyChanged) validateBody(data.body, current?.data.body);
+    let body = data.body;
+    if (bodyChanged) {
+        validateBody(body, current?.data.body);
+        try {
+            body = renderDeskBody(body);
+        } catch (error) {
+            throw new DeskError(error.message);
+        }
+        if (body.length > 300_000) throw new DeskError("Formatted page content must be under 300,000 characters.");
+        if (body !== data.body) validateBodyIds(load(body, htmlOptions, false));
+    }
     if (data.type === "info" && !data.entityType) throw new DeskError("Enter a knowledge type for this Info Sprawling.");
     if (data.type === "writing" && !/^[a-z]+(?: [a-z]+)*$/i.test(data.writingTypes)) {
         throw new DeskError("Enter space-separated writing types, such as essay nonfiction.");
@@ -431,13 +451,13 @@ export async function publication(site, route, current, data) {
 
     const changes = new Map();
     const put = (target, value, before) => { if (value !== before) changes.set(target, value); };
-    const normalized = { ...data, breadcrumb: data.breadcrumb || data.title, summary: data.summary || data.description };
+    const normalized = { ...data, body, breadcrumb: data.breadcrumb || data.title, summary: data.summary || data.description };
     const image = imageChange(data, current);
     if (bodyChanged || image) {
         const previous = bodyLinks(current?.data.body);
-        const added = new Set(bodyChanged ? [...bodyLinks(data.body)].filter(link => !previous.has(link)) : []);
+        const added = new Set(bodyChanged ? [...bodyLinks(body)].filter(link => !previous.has(link)) : []);
         if (image) added.add(image.url);
-        await validateLinks(site, route, added);
+        await validateLinks(site, route, added, changes, readImage);
     }
     const config = JSON.parse(await site.read("data/config.json"));
     const document = current ? null : {
@@ -458,7 +478,7 @@ export async function publication(site, route, current, data) {
 
     if (!current) {
         const shareDialog = data.type === "writing" ? await site.read("authoring/writing-share.html") : "";
-        let html = renderPage(document, { config, pages: site.pages, shareDialog, bodyHtml: data.body }).html;
+        let html = renderPage(document, { config, pages: site.pages, shareDialog, bodyHtml: body }).html;
         if (normalized.breadcrumb !== data.title) {
             const rendered = load(html, htmlOptions);
             const crumb = rendered('main nav[aria-label="Breadcrumb"] [aria-current="page"]').get(0);

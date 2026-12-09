@@ -2,10 +2,11 @@ import { Node, mergeAttributes } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Subscript } from "@tiptap/extension-subscript";
 import { Superscript } from "@tiptap/extension-superscript";
-import katex from "katex";
+import { IMAGE_FILE, mathHtml, safeHref } from "./content-format.mjs";
+
+export { IMAGE_FILE, mathHtml, safeHref };
 
 export const IMAGE_LIMIT = 10 * 1024 * 1024;
-export const IMAGE_FILE = /^[a-f0-9]{64}\.(jpg|png|webp|gif)$/;
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const DOCUMENT_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const TYPES = {
@@ -60,33 +61,6 @@ export function routeFor({ type, section, slug }) {
         page: sectionPath(section)
     }[type];
     return `${parent}${slug}/`;
-}
-
-export function safeHref(value) {
-    if (typeof value !== "string" || !value || /[\s\\\p{Cc}]/u.test(value)) {
-        return "";
-    }
-    if (value.startsWith("#") || (value.startsWith("/") && !value.startsWith("//"))) {
-        return value;
-    }
-    if (/^(https?:\/\/|mailto:|tel:)/i.test(value)) {
-        try {
-            return new URL(value).href;
-        } catch {
-            return "";
-        }
-    }
-    return "";
-}
-
-export function mathHtml(latex, displayMode) {
-    return katex.renderToString(latex, {
-        displayMode,
-        output: "mathml",
-        trust: false,
-        maxExpand: 500,
-        maxSize: 12
-    });
 }
 
 function dataAttributes(defaults) {

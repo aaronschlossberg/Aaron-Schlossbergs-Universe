@@ -9,6 +9,7 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "cheerio";
+import { build } from "esbuild";
 import { renderRelatedWritings } from "./render-related-writings.mjs";
 import { prepareSiteDeskOutput, removeUnpublishedLinks } from "./site-desk-build.mjs";
 import { orderedByRoute } from "./site-desk-layout.mjs";
@@ -1266,6 +1267,13 @@ await copyStaticSite();
 const release = await prepareSiteDeskOutput(OUTPUT_ROOT);
 await renderOutputPartials(release.hidden);
 await cp(path.join(SITE_ROOT, "authoring/online"), path.join(OUTPUT_ROOT, "admin"), { recursive: true });
+await build({
+    entryPoints: [path.join(SITE_ROOT, "authoring/online/body-editor.js")],
+    bundle: true,
+    format: "esm",
+    outfile: path.join(OUTPUT_ROOT, "admin/body-editor.js"),
+    minify: true
+});
 
 const [
     writingsIndex,
