@@ -1267,6 +1267,9 @@ await copyStaticSite();
 const release = await prepareSiteDeskOutput(OUTPUT_ROOT);
 await renderOutputPartials(release.hidden);
 await cp(path.join(SITE_ROOT, "authoring/online"), path.join(OUTPUT_ROOT, "admin"), { recursive: true });
+const visualFrame = path.join(OUTPUT_ROOT, "assets/site-desk-editor");
+await mkdir(visualFrame, { recursive: true });
+await cp(path.join(SITE_ROOT, "authoring/visual-frame.html"), path.join(visualFrame, "index.html"));
 await build({
     entryPoints: [path.join(SITE_ROOT, "authoring/online/body-editor.js")],
     bundle: true,

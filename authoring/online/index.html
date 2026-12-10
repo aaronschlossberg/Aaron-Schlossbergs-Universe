@@ -95,11 +95,11 @@
                                 <div class="body-heading">
                                     <label for="page-body">Content</label>
                                     <div class="view-toggle" aria-label="Content view">
-                                        <button type="button" data-editor-view="edit" aria-pressed="true">Edit HTML</button>
-                                        <button type="button" data-editor-view="preview" aria-pressed="false">Preview</button>
+                                        <button type="button" data-editor-view="visual" aria-controls="visual-editor" aria-pressed="true">Visual</button>
+                                        <button type="button" data-editor-view="html" aria-controls="page-body" aria-pressed="false">HTML</button>
                                     </div>
                                 </div>
-                                <div id="html-editor">
+                                <div>
                                     <div class="format-bar" id="format-bar" role="group" aria-label="Content formatting">
                                         <div class="format-group" role="group" aria-label="Text style">
                                             <button type="button" data-format="bold" aria-label="Bold" title="Bold (⌘B or Ctrl+B)"><span aria-hidden="true">B</span></button>
@@ -125,7 +125,7 @@
                                             <button type="button" data-format="divider" aria-label="Divider" title="Divider"><span aria-hidden="true">—</span></button>
                                         </div>
                                         <div class="format-group" role="group" aria-label="Insert in content">
-                                            <button type="button" data-insert="link" aria-label="Link" title="Link">
+                                            <button type="button" data-insert="link" aria-label="Link" title="Link (⌘K or Ctrl+K)">
                                                 <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"
                                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M10 13a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/>
@@ -149,9 +149,9 @@
                                         </div>
                                     </div>
                                     <p class="format-status" id="format-status" role="status" hidden></p>
-                                    <textarea id="page-body" name="body" rows="13" maxlength="300000" spellcheck="false"></textarea>
+                                    <iframe id="visual-editor" title="Visual content editor" src="/assets/site-desk-editor/" sandbox="allow-same-origin"></iframe>
+                                    <textarea id="page-body" name="body" rows="13" maxlength="300000" spellcheck="false" hidden></textarea>
                                 </div>
-                                <iframe id="preview" title="Page content preview" sandbox="" hidden></iframe>
                             </div>
 
                             <details class="details" id="collection-fields">

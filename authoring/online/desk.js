@@ -1,4 +1,4 @@
-import { createBodyEditor, previewBody } from "./body-editor.js";
+import { createBodyEditor } from "./body-editor.js";
 
 const $ = id => document.getElementById(id);
 const form = $("page-form");
@@ -14,8 +14,7 @@ const typeName = { writing: "Writing", info: "Info Sprawling", page: "Page" };
 const kindPath = { writing: "/writings/", info: "/projects/info-sprawlings/" };
 const emptyPage = () => ({ data: null, draftRevision: null, revision: null, draftBase: null, exists: false, published: false });
 const state = { section: "writings", catalog: null, current: null, route: "", type: "", dirty: false, busy: false, menu: null, order: null };
-const bodyEditor = createBodyEditor($("page-body"), setDirty);
-let previewRequest = 0;
+const bodyEditor = createBodyEditor($("page-body"), $("visual-editor"), { markDirty: setDirty, save: saveFromEditor });
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -71,6 +70,7 @@ async function run(operation) {
     if (state.busy) return;
     state.busy = true;
     $("workspace").inert = true;
+    bodyEditor.setLocked(true);
     $("workspace").setAttribute("aria-busy", "true");
     try {
         await operation();
@@ -79,6 +79,7 @@ async function run(operation) {
     } finally {
         state.busy = false;
         $("workspace").inert = false;
+        bodyEditor.setLocked(false);
         $("workspace").removeAttribute("aria-busy");
     }
 }
@@ -185,7 +186,6 @@ function showEditor(page, route, type, { preserveBodyHistory = false } = {}) {
     $("collection-title").textContent = state.type === "info" ? "Knowledge details" : "Writing details";
     $("tags-label").firstElementChild.textContent = state.type === "info" ? "Topics, separated by commas" : "Tags, separated by commas";
     for (const field of form.querySelectorAll("[data-kind]")) field.hidden = field.dataset.kind !== state.type;
-    switchBody("edit");
     workPanel("editor");
     status("");
     showPageState();
@@ -232,28 +232,6 @@ async function saveDraft() {
 function resultStatus(result, message) {
     if (result.commit) status(message + " Netlify will deploy this commit.", "", result.commit);
     else status("GitHub already has these changes.");
-}
-
-function switchBody(view) {
-    const request = ++previewRequest;
-    $("html-editor").hidden = view !== "edit";
-    const preview = $("preview");
-    preview.hidden = view !== "preview";
-    for (const button of document.querySelectorAll("[data-editor-view]")) {
-        button.setAttribute("aria-pressed", String(view === button.dataset.editorView));
-    }
-    if (view !== "preview") return;
-
-    const documentStart = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/admin/desk.css">';
-    const render = html => {
-        if (request === previewRequest) preview.srcdoc = documentStart + '<article class="copy-preview">' + html + "</article>";
-    };
-    render("<p>Loading preview…</p>");
-    previewBody($("page-body").value).then(render).catch(error => {
-        if (request !== previewRequest) return;
-        status(error.message, "error");
-        render("<p>Check the content and try the preview again.</p>");
-    });
 }
 
 function move(items, index, direction, render) {
@@ -404,7 +382,7 @@ form.addEventListener("input", event => {
     setDirty();
 });
 for (const button of document.querySelectorAll("[data-editor-view]")) {
-    button.addEventListener("click", () => switchBody(button.dataset.editorView));
+    button.addEventListener("click", () => bodyEditor.show(button.dataset.editorView));
 }
 function saveFromEditor() {
     return run(async () => {

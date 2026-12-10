@@ -13,3 +13,9 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self' about:; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://*.supabase.co https://accounts.google.com
+
+/assets/site-desk-editor/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; media-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
