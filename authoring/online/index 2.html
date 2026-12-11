@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Site Desk | Aaron Schlossberg’s Universe</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/admin/desk.css">
+    <script type="module" src="/admin/desk.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <a class="site-name" href="/">Aaron Schlossberg’s Universe</a>
+            <form action="/admin/sign-out" method="post" id="sign-out" hidden>
+                <button class="quiet" type="submit">Sign out</button>
+            </form>
+        </div>
+    </header>
+
+    <main>
+        <section class="login" id="login" aria-labelledby="login-title">
+            <h1 id="login-title">Site Desk</h1>
+            <p id="login-copy" role="status">Checking your sign-in…</p>
+            <form action="/admin/sign-in" method="post" id="sign-in" hidden>
+                <button class="google-sign-in" type="submit">
+                    <img src="/admin/google-sign-in.png" width="180" height="40" alt="Sign in with Google">
+                </button>
+            </form>
+        </section>
+
+        <div id="desk" class="desk" hidden>
+            <header class="desk-heading">
+                <h1>Site Desk</h1>
+                <a id="repo-link" href="https://github.com/aaronschlossberg/Aaron-Schlossbergs-Universe" target="_blank" rel="noopener">View Git history ↗</a>
+            </header>
+            <nav class="sections" aria-label="Site Desk sections">
+                <button type="button" data-section="writings" aria-current="true">Writings</button>
+                <button type="button" data-section="info">Info Sprawlings</button>
+                <button type="button" data-section="pages">Pages</button>
+                <button type="button" data-section="drafts">Drafts</button>
+                <button type="button" data-section="navigation">Navigation</button>
+            </nav>
+
+            <div class="notice" id="notice" role="status" aria-live="polite">
+                <span id="notice-text"></span>
+                <a id="notice-commit" target="_blank" rel="noopener" hidden>View commit ↗</a>
+                <a id="notice-sign-in" href="/admin/" target="_blank" rel="noopener" hidden>Sign in again ↗</a>
+            </div>
+
+            <div class="workspace" id="workspace">
+                <aside class="catalog" id="catalog" aria-labelledby="catalog-title">
+                    <div class="catalog-heading">
+                        <h2 id="catalog-title">Writings</h2>
+                        <button type="button" id="new-entry">New writing</button>
+                    </div>
+                    <div class="catalog-controls">
+                        <label class="sr-only" for="catalog-search">Search this section</label>
+                        <input id="catalog-search" type="search" placeholder="Find by title or URL" autocomplete="off">
+                        <button type="button" id="show-order">Reorder</button>
+                    </div>
+                    <ul class="entry-list" id="entries"></ul>
+                    <p class="empty-list" id="empty-list" hidden></p>
+                </aside>
+
+                <div class="work">
+                    <section class="empty-work" id="selection" aria-labelledby="selection-title">
+                        <h2 id="selection-title">Choose something to edit</h2>
+                        <p>Open a piece from the list or start with a new draft.</p>
+                    </section>
+
+                    <section id="editor" hidden aria-labelledby="editor-title">
+                        <header class="panel-heading">
+                            <div>
+                                <p id="page-state" class="page-state"></p>
+                                <h2 id="editor-title"></h2>
+                                <a id="public-page" class="page-route" target="_blank" rel="noopener" hidden></a>
+                            </div>
+                            <div class="panel-actions">
+                                <button type="button" id="save-draft">Save draft</button>
+                                <button type="button" class="primary" id="publish">Publish</button>
+                            </div>
+                        </header>
+
+                        <form id="page-form" autocomplete="off">
+                            <div id="new-address" class="field-pair" hidden>
+                                <label id="parent-field">Parent page <select id="parent"></select></label>
+                                <label>URL slug <input id="slug" maxlength="80" spellcheck="false" placeholder="my-new-page"></label>
+                                <p class="field-hint route-preview" id="route-preview"></p>
+                            </div>
+                            <label class="title-field">Page title <input name="title" maxlength="200" placeholder="Untitled"></label>
+
+                            <div id="body-field">
+                                <div class="body-heading">
+                                    <label for="page-body">Content</label>
+                                    <div class="view-toggle" aria-label="Content view">
+                                        <button type="button" data-editor-view="edit" aria-pressed="true">Edit HTML</button>
+                                        <button type="button" data-editor-view="preview" aria-pressed="false">Preview</button>
+                                    </div>
+                                </div>
+                                <div id="html-editor">
+                                    <div class="format-bar" id="format-bar" role="group" aria-label="Content formatting">
+                                        <div class="format-group" role="group" aria-label="Text style">
+                                            <button type="button" data-format="bold" aria-label="Bold" title="Bold (⌘B or Ctrl+B)"><span aria-hidden="true">B</span></button>
+                                            <button type="button" data-format="italic" aria-label="Italic" title="Italic (⌘I or Ctrl+I)"><span aria-hidden="true">I</span></button>
+                                            <button type="button" data-format="underline" aria-label="Underline" title="Underline (⌘U or Ctrl+U)"><span aria-hidden="true">U</span></button>
+                                            <button type="button" data-format="strike" aria-label="Strikethrough" title="Strikethrough (⌘⇧S or Ctrl+Shift+S)"><span aria-hidden="true">S</span></button>
+                                            <button type="button" data-format="subscript" aria-label="Subscript" title="Subscript"><span aria-hidden="true">x₂</span></button>
+                                            <button type="button" data-format="superscript" aria-label="Superscript" title="Superscript"><span aria-hidden="true">x²</span></button>
+                                        </div>
+                                        <div class="format-group" role="group" aria-label="Paragraphs and lists">
+                                            <label for="block-style" class="sr-only">Paragraph style</label>
+                                            <select id="block-style">
+                                                <option value="">Style</option>
+                                                <option value="paragraph">Paragraph</option>
+                                                <option value="h2">Heading 2</option>
+                                                <option value="h3">Heading 3</option>
+                                                <option value="h4">Heading 4</option>
+                                            </select>
+                                            <button type="button" data-format="bulletList" aria-label="Bulleted list" title="Bulleted list"><span aria-hidden="true">•</span></button>
+                                            <button type="button" data-format="orderedList" aria-label="Numbered list" title="Numbered list"><span aria-hidden="true">1.</span></button>
+                                            <button type="button" data-format="blockquote" aria-label="Block quote" title="Block quote"><span aria-hidden="true">“</span></button>
+                                            <button type="button" data-format="codeBlock" aria-label="Code block" title="Code block"><code aria-hidden="true">&lt;/&gt;</code></button>
+                                            <button type="button" data-format="divider" aria-label="Divider" title="Divider"><span aria-hidden="true">—</span></button>
+                                        </div>
+                                        <div class="format-group" role="group" aria-label="Insert in content">
+                                            <button type="button" data-insert="link" aria-label="Link" title="Link">
+                                                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"
+                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10 13a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/>
+                                                    <path d="M14 11a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" data-insert="image" aria-label="Image" title="Image">
+                                                <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 20 20"
+                                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+                                                    <circle cx="7" cy="7.5" r="1.25"/>
+                                                    <path d="m3 14 4-4 3 3 3.5-4 3.5 4"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" data-insert="footnote" aria-label="Footnote" title="Footnote"><span aria-hidden="true">[1]</span></button>
+                                            <button type="button" data-insert="equation" aria-label="Equation" title="Equation"><span aria-hidden="true">∑</span></button>
+                                        </div>
+                                        <div class="format-group" role="group" aria-label="Edit history">
+                                            <button type="button" data-history="undo" aria-label="Undo" title="Undo" disabled><span aria-hidden="true">↶</span></button>
+                                            <button type="button" data-history="redo" aria-label="Redo" title="Redo" disabled><span aria-hidden="true">↷</span></button>
+                                        </div>
+                                    </div>
+                                    <p class="format-status" id="format-status" role="status" hidden></p>
+                                    <textarea id="page-body" name="body" rows="13" maxlength="300000" spellcheck="false"></textarea>
+                                </div>
+                                <iframe id="preview" title="Page content preview" sandbox="" hidden></iframe>
+                            </div>
+
+                            <details class="details" id="collection-fields">
+                                <summary id="collection-title">Collection details</summary>
+                                <div class="detail-fields">
+                                    <label>Listing summary <textarea name="summary" rows="2" maxlength="1000"></textarea></label>
+                                    <div class="field-pair">
+                                        <label id="tags-label"><span>Tags, separated by commas</span> <input name="tags" maxlength="3000"></label>
+                                        <label data-kind="writing">Writing types <input name="writingTypes" maxlength="120" placeholder="essay nonfiction"></label>
+                                        <label data-kind="writing">Displayed publication date <input name="date" maxlength="120" placeholder="December 2026"></label>
+                                        <label data-kind="writing">Search keywords <input name="keywords" maxlength="3000"></label>
+                                        <label data-kind="info">Knowledge type <input name="entityType" maxlength="150" placeholder="Software, Concept, or Place"></label>
+                                        <label data-kind="info">Aliases, separated by commas <input name="aliases" maxlength="2000"></label>
+                                        <label data-kind="info">Related terms, separated by commas <input name="relatedTerms" maxlength="3000"></label>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <details class="details" id="page-metadata">
+                                <summary>Search and sharing</summary>
+                                <div class="detail-fields">
+                                    <div class="field-pair">
+                                        <label>Browser and sharing title <input name="browserTitle" maxlength="300" placeholder="Uses the page title"></label>
+                                        <label>Breadcrumb label <input name="breadcrumb" maxlength="200" placeholder="Uses the page title"></label>
+                                    </div>
+                                    <label>Search and sharing description <textarea name="description" rows="2" maxlength="500"></textarea></label>
+                                    <label class="checkbox"><input name="indexable" type="checkbox" checked> Allow search engines to index this page</label>
+                                    <div class="field-pair">
+                                        <label>Sharing image URL <input name="imageUrl" maxlength="500" placeholder="Uses the site image"></label>
+                                        <label>Sharing image alt text <input name="imageAlt" maxlength="300"></label>
+                                        <label>Image width in pixels <input name="imageWidth" inputmode="numeric" maxlength="6"></label>
+                                        <label>Image height in pixels <input name="imageHeight" inputmode="numeric" maxlength="6"></label>
+                                    </div>
+                                </div>
+                            </details>
+                        </form>
+
+                        <footer class="page-actions">
+                            <button type="button" class="quiet" id="discard" hidden>Discard saved draft</button>
+                            <button type="button" class="quiet danger" id="unpublish" hidden>Unpublish page</button>
+                        </footer>
+                    </section>
+
+                    <section id="ordering" hidden aria-labelledby="order-title">
+                        <header class="panel-heading">
+                            <div><h2 id="order-title"></h2><p>Set the order visitors see before searching or filtering.</p></div>
+                            <button type="button" class="primary" id="publish-order">Publish order</button>
+                        </header>
+                        <ol class="ordered-list" id="order-rows"></ol>
+                    </section>
+
+                    <section id="navigation" hidden aria-labelledby="navigation-title">
+                        <header class="panel-heading">
+                            <div><h2 id="navigation-title">Main navigation</h2><p>A dropdown can have a link of its own. Leave its URL blank to make it a menu button.</p></div>
+                            <button type="button" class="primary" id="publish-nav">Publish menu</button>
+                        </header>
+                        <ol class="ordered-list navigation-list" id="nav-rows"></ol>
+                        <button type="button" id="add-nav">Add top-level link</button>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+    <dialog class="insert-dialog" id="insert-dialog" aria-labelledby="insert-title">
+        <form id="insert-form">
+            <h2 id="insert-title">Insert</h2>
+            <div class="insert-fields" data-fields="link" hidden>
+                <label>Address <input name="href" maxlength="2000" placeholder="https://example.com or /about-me/"></label>
+                <label>Link text <input name="label" maxlength="500"></label>
+            </div>
+            <div class="insert-fields" data-fields="image" hidden>
+                <label>Image file <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+                <p id="chosen-file" class="field-hint">JPG, PNG, WebP, or GIF up to 4 MB.</p>
+                <label>Or use an image URL <input name="src" maxlength="2000" placeholder="HTTPS URL or site asset path"></label>
+                <label>Alt text <input name="alt" maxlength="300" placeholder="Describe the image"></label>
+                <label>Caption <textarea name="caption" maxlength="800" rows="2"></textarea></label>
+            </div>
+            <div class="insert-fields" data-fields="footnote" hidden>
+                <label>Footnote <textarea name="note" maxlength="3000" rows="4"></textarea></label>
+                <label>Source URL <input name="source" maxlength="2000" placeholder="Optional"></label>
+            </div>
+            <div class="insert-fields" data-fields="equation" hidden>
+                <label>LaTeX <textarea name="latex" maxlength="2000" rows="3" placeholder="x^2 + y^2 = r^2"></textarea></label>
+                <label class="checkbox"><input name="display" type="checkbox"> Display on its own line</label>
+                <div id="equation-example" class="equation-example" aria-label="Equation preview" hidden></div>
+            </div>
+            <p class="format-status" id="insert-error" role="status" hidden></p>
+            <div class="insert-actions">
+                <button type="button" id="remove-insert" class="quiet danger" hidden>Remove</button>
+                <button type="button" id="cancel-insert">Cancel</button>
+                <button type="submit" class="primary" id="submit-insert">Insert</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

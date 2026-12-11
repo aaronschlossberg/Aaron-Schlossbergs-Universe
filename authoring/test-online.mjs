@@ -145,7 +145,7 @@ test("private drafts, canonical content, ordering and publication state work tog
     const value = {
         type: "writing", title: "A Site Desk test", description: "A short example for the Site Desk regression test.",
         summary: "An example of a newly published piece.", writingTypes: "essay nonfiction", tags: "Notes, Tests",
-        keywords: "keyphrase", date: "December 2026", body: '<p>A shelf of books and <a href="/about-me/">a link</a>.</p>'
+        keywords: "keyphrase", date: "Enter a date or timeframe", body: '<p>A shelf of books and <a href="/about-me/">a link</a>.</p>'
     };
 
     let response = await post({ action: "save", route, value, revision: null, draftRevision: null });
@@ -169,7 +169,7 @@ test("private drafts, canonical content, ordering and publication state work tog
     const pageBefore = await (await get("view=page&route=" + route)).json();
     assert.equal(pageBefore.published, true);
     assert.equal(pageBefore.data.writingTypes, "essay nonfiction");
-    assert.equal(pageBefore.data.date, "December 2026");
+    assert.equal(pageBefore.data.date, "Enter a date or timeframe");
 
     const order = await (await get("view=catalog")).json();
     const routes = [...order.writings.map(item => item.route).filter(item => item !== route), route];
