@@ -256,7 +256,7 @@
         const description = makeElement(
             "p",
             "support-gift-description",
-            item.description || "A gift idea from Aaron’s cross-store list."
+            item.description || "A gift idea from Aaron’s list."
         );
         const throneUrl = safeUrl(item.throne_url);
 
@@ -548,7 +548,7 @@
 
             if (!state.apiUrl) {
                 setStatus(
-                    "The cross-store gift list is being connected. The wishlists linked above are available now.",
+                    "The gift list is being set up. You can browse the full wishlists below.",
                     "setup"
                 );
                 return;
@@ -558,7 +558,7 @@
         } catch (error) {
             console.error("Support registry failed to load.", error);
             setStatus(
-                "The cross-store gift list is temporarily unavailable. You can browse the wishlists linked above.",
+                "The gift list is temporarily unavailable. You can browse the full wishlists below.",
                 "error"
             );
         }

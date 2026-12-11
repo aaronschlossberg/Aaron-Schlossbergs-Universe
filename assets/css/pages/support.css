@@ -257,14 +257,6 @@
     object-fit: contain;
 }
 
-.support-option-card-amazon .support-option-mark {
-    background: #ff9900;
-}
-
-.support-option-card-steam .support-option-mark {
-    background: #1b5d87;
-}
-
 .support-option-card-paypal .support-option-mark {
     background: #003087;
 }
@@ -314,6 +306,10 @@
     gap: 0.9rem;
     max-width: 850px;
     margin: 0 auto 1.4rem;
+}
+
+.support-registry-controls[hidden] {
+    display: none;
 }
 
 .support-control {
@@ -377,6 +373,42 @@
 
 .support-empty-state p {
     margin-top: 0.45rem;
+}
+
+.support-wishlist-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.25rem;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.support-wishlist-links a {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.support-wishlist-links img {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.2rem;
+    border-radius: 5px;
+    box-shadow: none;
+    object-fit: contain;
+}
+
+.support-wishlist-links [data-config-link="amazonWishlist"] img {
+    background: #ff9900;
+}
+
+.support-wishlist-links [data-config-link="steamWishlist"] img {
+    background: #1b5d87;
 }
 
 .support-gift-card {

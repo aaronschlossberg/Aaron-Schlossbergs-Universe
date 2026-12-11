@@ -159,10 +159,10 @@
                 Everything on this website remains free to explore. If something I’ve written, built, shared, or otherwise released into the universe has entertained you or sparked an idea, you can help fuel whatever comes next!
             </p>
             <p>
-                People often say “buy me a coffee” or “buy me a beer.” I rarely drink coffee and don’t particularly like beer... but don’t be afraid to support my work anyway: choose something from a wishlist, leave a small tip, or simply share my work with someone else.
+                People often say “buy me a coffee” or “buy me a beer.” I rarely drink coffee and don’t particularly like beer... but if you’d like to support my work, you can pick a gift, leave a small tip, or share something I made with someone else.
             </p>
             <div class="support-hero-actions" aria-label="Support page shortcuts">
-                <!-- <a class="support-button support-button-primary" href="#gift-list">Explore Gift Ideas</a> -->
+                <a class="support-button support-button-primary" href="#gift-list">Browse Gifts</a>
                 <a class="support-button support-button-secondary" href="#leave-a-tip">Leave a Tip</a>
             </div>
         </section>
@@ -171,41 +171,10 @@
             <p><span class="bold-text">Holiday launch:</span> With Chanukkah, Christmas, and the new year here, this seemed like a fun time to open the door for anyone who has ever wanted to send something my way. There is no pressure, no paywall, and no expectation.</p>
         </aside>
 
-        <section class="support-section" aria-labelledby="wishlists-heading">
-            <div class="support-section-heading">
-                <h2 id="wishlists-heading">Browse My Wishlists</h2>
-                <p>Amazon and Steam manage these lists directly, including their own purchase and gifting processes.</p>
-            </div>
-
-            <div class="support-option-grid centered-card-row">
-                <article class="support-option-card support-option-card-amazon">
-                    <span class="support-option-mark" aria-hidden="true">
-                        <img src="/assets/img/support/amazon.svg" alt="" width="48" height="48">
-                    </span>
-                    <div>
-                        <h3>Amazon Wishlist</h3>
-                        <p>Physical gifts, useful tools, collectibles, games, and assorted curiosities.</p>
-                    </div>
-                    <a class="support-button support-button-primary" data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">View Amazon Wishlist</a>
-                </article>
-
-                <article class="support-option-card support-option-card-steam">
-                    <span class="support-option-mark" aria-hidden="true">
-                        <img src="/assets/img/support/steam.svg" alt="" width="48" height="48">
-                    </span>
-                    <div>
-                        <h3>Steam Wishlist</h3>
-                        <p>Games I’m interested in playing, exploring, or possibly using for creative inspiration.</p>
-                    </div>
-                    <a class="support-button support-button-primary" data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">View Steam Wishlist</a>
-                </article>
-            </div>
-        </section>
-
         <section class="support-section support-registry-section" id="gift-list" aria-labelledby="gift-list-heading">
             <div class="support-section-heading">
-                <h2 id="gift-list-heading">Cross-Store Gift List</h2>
-                <p>Give or chip in through <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">my Throne wishlist</a>. Throne handles checkout and keeps my delivery address private.</p>
+                <h2 id="gift-list-heading">Gift List</h2>
+                <p>A few things I’d be excited to receive. When you send a gift through Throne, my delivery address stays private.</p>
             </div>
 
             <div class="support-registry-explainer" data-support-retailer-instructions hidden>
@@ -235,8 +204,22 @@
             <div class="support-gift-grid centered-card-row" data-support-items aria-live="polite"></div>
             <div class="support-empty-state" data-support-empty hidden>
                 <h3>No matching gifts are available right now</h3>
-                <p>Try a different search, or browse one of the wishlists linked above.</p>
+                <p>Try a different search or browse the full wishlists below.</p>
             </div>
+
+            <nav class="support-wishlist-links" aria-label="Full wishlists">
+                <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Full Throne wishlist</a>
+                <p>|</p>
+                <a data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/amazon.svg" alt="" width="20" height="20">
+                    Amazon wishlist
+                </a>
+                <p>|</p>
+                <a data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/steam.svg" alt="" width="20" height="20">
+                    Steam wishlist
+                </a>
+            </nav>
         </section>
 
         <section class="support-section support-claims-section" data-support-claims-section hidden aria-labelledby="your-reservations-heading">
@@ -279,7 +262,7 @@
                 </article>
             </div>
 
-            <p class="support-fine-print">Tips and gifts are voluntary support for an individual, not tax-deductible charitable donations, purchases, or promises of a particular product or service.</p>
+            <!-- <p class="support-fine-print">Tips and gifts are voluntary support for an individual, not tax-deductible charitable donations, purchases, or promises of a particular product or service.</p> -->
         </section>
 
         <section class="support-section" aria-labelledby="support-helps-heading">
