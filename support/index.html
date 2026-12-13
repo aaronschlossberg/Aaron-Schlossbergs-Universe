@@ -159,7 +159,7 @@
                 Everything on this website remains free to explore. If something I’ve written, built, shared, or otherwise released into the universe has entertained you or sparked an idea, you can help fuel whatever comes next!
             </p>
             <p>
-                People often say “buy me a coffee” or “buy me a beer.” I rarely drink coffee and don’t particularly like beer... but if you’d like to support my work, you can pick a gift, leave a small tip, or share something I made with someone else.
+                People often say “buy me a coffee” or “buy me a beer.” I rarely drink coffee and don’t particularly like beer... but if you’d like to support my work and provide me with additional motivation, you can pick a gift, leave a small tip, or share something I made with someone else.
             </p>
             <!-- <div class="support-hero-actions" aria-label="Support page shortcuts">
                 <a class="support-button support-button-primary" href="#gift-list">Browse Gifts</a>
@@ -169,6 +169,66 @@
         <aside class="support-holiday-note" data-seasonal-note data-seasonal-end="2027-01-08" aria-label="Holiday launch note">
             <p><span class="bold-text">Holiday launch:</span> With Chanukkah, Christmas, and the new year here, this seemed like a fun time to open the door for anyone who has ever wanted to send something my way. There is no pressure, no paywall, and no expectation.</p>
         </aside>
+
+        <section class="support-section support-registry-section" id="gift-list" aria-labelledby="gift-list-heading">
+            <div class="support-section-heading">
+                <h2 id="gift-list-heading">Gift List</h2>
+                <p>Some items I’d be excited to receive! </p>
+                <p class="text-small">(The gift list is maintained through <a href="https://www.throne.com/" target="_blank" rel="noopener noreferrer nofollow">Throne</a>, so that when you send a gift, my delivery address stays private.)</p>
+            </div>
+
+            <div class="support-registry-explainer" data-support-retailer-instructions hidden>
+                <ol>
+                    <li><span class="bold-text">Reserve a retailer gift.</span> The item is held for 48 hours.</li>
+                    <li><span class="bold-text">Choose a store.</span> Complete the purchase on the retailer’s website.</li>
+                    <li><span class="bold-text">Confirm or release it.</span> Return here from the same browser when you are done.</li>
+                </ol>
+                <p class="support-privacy-note">A private code stored in this browser lets you manage your retailer reservation.</p>
+            </div>
+
+            <div class="support-registry-controls" data-support-controls hidden>
+                <label class="support-control">
+                    <span>Search gifts</span> <input type="search" data-support-search placeholder="Search by gift, topic, category, or store" autocomplete="off" aria-controls="support-gift-results">
+                </label>
+                <fieldset class="support-topic-filters" data-support-topic-filters hidden>
+                    <legend>Filter gifts</legend>
+                    <div class="support-topic-options" data-support-topics></div>
+                </fieldset>
+                <label class="support-control support-store-filter" data-support-store-filter hidden>
+                    <span>Store</span>
+                    <select data-support-store aria-controls="support-gift-results">
+                        <option value="">All stores</option>
+                    </select>
+                </label>
+                <div class="support-filter-summary">
+                    <p data-support-result-count role="status"></p>
+                    <button class="support-filter-clear" type="button" data-support-clear hidden>Clear search and filters</button>
+                </div>
+            </div>
+
+            <div class="support-registry-status" data-support-status role="status" aria-live="polite">
+                Connecting to the gift list…
+            </div>
+            <div class="support-gift-grid centered-card-row" id="support-gift-results" data-support-items></div>
+            <div class="support-empty-state" data-support-empty hidden>
+                <h3 data-support-empty-title>No gifts to show</h3>
+                <p data-support-empty-copy>Browse the full wishlists below for more gift ideas.</p>
+            </div>
+
+            <nav class="support-wishlist-links" aria-label="Full wishlists">
+                <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Full Throne wishlist</a>
+                <p>|</p>
+                <a data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/amazon.svg" alt="" width="20" height="20">
+                    Amazon wishlist
+                </a>
+                <p>|</p>
+                <a data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/steam.svg" alt="" width="20" height="20">
+                    Steam wishlist
+                </a>
+            </nav>
+        </section>
 
         <section class="support-section" id="leave-a-tip" aria-labelledby="tip-heading">
             <div class="support-section-heading">
@@ -201,57 +261,6 @@
             </div>
 
             <!-- <p class="support-fine-print">Tips and gifts are voluntary support for an individual, not tax-deductible charitable donations, purchases, or promises of a particular product or service.</p> -->
-        </section>
-
-        <section class="support-section support-registry-section" id="gift-list" aria-labelledby="gift-list-heading">
-            <div class="support-section-heading">
-                <h2 id="gift-list-heading">Gift List</h2>
-                <p>Some items I’d be excited to receive! (Done through <a href="https://www.throne.com/" target="_blank" rel="noopener noreferrer nofollow">Throne</a>, so that when you send a gift, my delivery address stays private.)</p>
-            </div>
-
-            <div class="support-registry-explainer" data-support-retailer-instructions hidden>
-                <ol>
-                    <li><span class="bold-text">Reserve a retailer gift.</span> The item is held for 48 hours.</li>
-                    <li><span class="bold-text">Choose a store.</span> Complete the purchase on the retailer’s website.</li>
-                    <li><span class="bold-text">Confirm or release it.</span> Return here from the same browser when you are done.</li>
-                </ol>
-                <p class="support-privacy-note">A private code stored in this browser lets you manage your retailer reservation.</p>
-            </div>
-
-            <div class="support-registry-controls" data-support-controls hidden>
-                <label class="support-control">
-                    <span>Search gifts</span> <input type="search" data-support-search placeholder="Search by item, category, or store" autocomplete="off">
-                </label>
-                <label class="support-control">
-                    <span>Category</span>
-                    <select data-support-category>
-                        <option value="">All categories</option>
-                    </select>
-                </label>
-            </div>
-
-            <div class="support-registry-status" data-support-status role="status" aria-live="polite">
-                Connecting to the gift list…
-            </div>
-            <div class="support-gift-grid centered-card-row" data-support-items aria-live="polite"></div>
-            <div class="support-empty-state" data-support-empty hidden>
-                <h3>No matching gifts are available right now</h3>
-                <p>Try a different search or browse the full wishlists below.</p>
-            </div>
-
-            <nav class="support-wishlist-links" aria-label="Full wishlists">
-                <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Full Throne wishlist</a>
-                <p>|</p>
-                <a data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">
-                    <img src="/assets/img/support/amazon.svg" alt="" width="20" height="20">
-                    Amazon wishlist
-                </a>
-                <p>|</p>
-                <a data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">
-                    <img src="/assets/img/support/steam.svg" alt="" width="20" height="20">
-                    Steam wishlist
-                </a>
-            </nav>
         </section>
 
         <section class="support-section support-claims-section" data-support-claims-section hidden aria-labelledby="your-reservations-heading">

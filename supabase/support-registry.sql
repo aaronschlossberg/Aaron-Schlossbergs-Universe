@@ -40,6 +40,18 @@ alter table public.support_items
         throne_url ~ '^https://throne[.]com/[A-Za-z0-9_.-]+/item/[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}/?$'
     );
 
+alter table public.support_items
+    add column if not exists tags text[] not null default '{}'::text[];
+
+comment on column public.support_items.tags is
+    'Public gift filter labels. An empty list uses automatic matching.';
+
+alter table public.support_items
+    add column if not exists source_stores text[] not null default '{}'::text[];
+
+comment on column public.support_items.source_stores is
+    'Public names of the original retailers for a gift sent through Throne.';
+
 create table if not exists public.support_item_links (
     id uuid primary key default gen_random_uuid(),
     item_id uuid not null references public.support_items(id) on delete cascade,
@@ -156,10 +168,12 @@ begin
             item.title,
             item.description,
             item.category,
+            item.tags,
             item.image_url,
             item.priority,
             item.sort_order,
             item.throne_url,
+            item.source_stores,
             item.quantity_wanted - coalesce(claimed.claim_count, 0) as available_quantity,
             (
                 select coalesce(

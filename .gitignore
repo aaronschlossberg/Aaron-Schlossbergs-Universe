@@ -11,3 +11,4 @@ _site/
 /supabase/.temp/
 /supabase/.env.local
 /supabase/functions/.env
+/.netlify/

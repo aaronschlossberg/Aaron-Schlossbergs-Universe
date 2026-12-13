@@ -30,7 +30,7 @@ values
     (
         'Pokémon Champion Red Sun and Moon “96” T-shirt (Size M)',
         'T-shirt from the strongest Pokémon trainer ever.',
-        'T-shirt/Clothing/Costume',
+        'Clothing',
         'https://i.ebayimg.com/images/g/mE8AAOSwhZFf24mZ/s-l1600.jpg',
         2,
         0,
