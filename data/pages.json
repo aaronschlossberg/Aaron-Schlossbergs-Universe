@@ -744,6 +744,7 @@
         "schemaType": "WebPage",
         "aboutPerson": true,
         "extraScripts": [
+            "/assets/js/support-gift-labels.js",
             "/assets/js/pages/support.js"
         ]
     },

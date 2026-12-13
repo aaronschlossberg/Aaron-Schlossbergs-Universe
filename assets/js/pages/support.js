@@ -5,40 +5,7 @@
 
     const STORAGE_KEY = "asu-support-claims-v1";
     const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    // Themes can match the description. Gift types use the title and category.
-    const GIFT_TOPICS = [
-        {
-            label: "Pokémon",
-            pattern: /\b(?:pokemon|pikachu|eevee|pokedex|poke ?balls?)\b/,
-            includeDescription: true
-        },
-        {
-            label: "Harry Potter",
-            pattern: /\b(?:harry potter|hogwarts|wizarding world|fantastic beasts|gryffindor|hufflepuff|ravenclaw|slytherin)\b/,
-            includeDescription: true
-        },
-        { label: "LEGO", pattern: /\blegos?\b/, includeDescription: true },
-        {
-            label: "Books",
-            pattern: /\b(?:e?books?|hardcovers?|paperbacks?|novels?|manga)\b/,
-            exclude: /\b(?:book nooks?|book ?ends?|bookmarks?|book stands?|book sleeves?)\b/
-        },
-        {
-            label: "Switch Games",
-            pattern: /\b(?:nintendo switch|switch(?: 2)? (?:edition|(?:video )?games?))\b/,
-            exclude: /\b(?:accessor(?:y|ies)|amiibo|consoles?|controllers?|joy cons?|chargers?|docks?|(?:carrying|storage|switch(?: 2)?) cases?|case only|screen protectors?|guides?|manuals?|books?)\b/
-        },
-        { label: "Board Games", pattern: /\b(?:board|tabletop) games?\b/ }
-    ];
-    const DEFAULT_TOPIC_LABELS = new Map(GIFT_TOPICS.map(({ label }) => [foldText(label), label]));
-    const TOPIC_ALIASES = new Map([
-        ["legos", "lego"],
-        ["lego set", "lego"],
-        ["lego sets", "lego"],
-        ["book", "books"],
-        ["switch game", "switch games"],
-        ["board game", "board games"]
-    ]);
+    const { forGift, keyFor, searchText } = globalThis.supportGiftLabels;
     const ui = {
         status: document.querySelector("[data-support-status]"),
         empty: document.querySelector("[data-support-empty]"),
@@ -47,8 +14,11 @@
         controls: document.querySelector("[data-support-controls]"),
         retailerInstructions: document.querySelector("[data-support-retailer-instructions]"),
         search: document.querySelector("[data-support-search]"),
-        topicFilters: document.querySelector("[data-support-topic-filters]"),
-        topics: document.querySelector("[data-support-topics]"),
+        labelFilters: document.querySelector("[data-support-label-filters]"),
+        labelCount: document.querySelector("[data-support-label-count]"),
+        labelSearch: document.querySelector("[data-support-label-search]"),
+        labelOptions: document.querySelector("[data-support-label-options]"),
+        labelEmpty: document.querySelector("[data-support-label-empty]"),
         storeFilter: document.querySelector("[data-support-store-filter]"),
         store: document.querySelector("[data-support-store]"),
         resultCount: document.querySelector("[data-support-result-count]"),
@@ -68,7 +38,7 @@
         items: [],
         claims: [],
         activeClaim: null,
-        selectedTopics: new Set()
+        selectedLabels: new Set()
     };
     let toastTimer = 0;
 
@@ -299,7 +269,7 @@
             "support-chip support-chip-priority",
             priorityLabel(Number(item.priority))
         );
-        const category = makeElement("span", "support-chip", item.category || "Other");
+        const labels = item.labels.slice(0, 2).map(label => makeElement("span", "support-chip", label));
         const title = makeElement("h3", "", item.title);
         const description = makeElement(
             "p",
@@ -308,7 +278,7 @@
         );
         const throneUrl = safeUrl(item.throne_url);
 
-        meta.append(priority, category);
+        meta.append(priority, ...labels);
         content.append(meta, title, description);
 
         const stores = [...item.stores.values()].join(", ");
@@ -327,67 +297,36 @@
         return card;
     }
 
-    function foldText(value) {
-        return String(value ?? "")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/\p{M}/gu, "");
-    }
-
-    function normalizeSearch(value) {
-        return foldText(value)
-            .replace(/[^\p{L}\p{N}]+/gu, " ")
-            .replace(/\blegos\b/g, "lego")
-            .trim();
-    }
-
     function prepareGift(item) {
         const stores = giftStores(item);
-        const titleAndCategory = normalizeSearch([item.title, item.category || "Other"].join(" "));
-        const description = normalizeSearch(item.description);
-        const summary = `${titleAndCategory} ${description}`;
-        const manualTags = (Array.isArray(item.tags) ? item.tags : [])
-            .filter(tag => typeof tag === "string")
-            .map(tag => tag.trim().replace(/\s+/g, " "))
-            .filter(Boolean);
-        const topicLabels = manualTags.length
-            ? manualTags
-            : GIFT_TOPICS.filter(({ pattern, includeDescription, exclude }) => (
-                pattern.test(includeDescription ? summary : titleAndCategory)
-                && !exclude?.test(titleAndCategory)
-            )).map(({ label }) => label);
-        const topics = new Map();
-
-        for (const label of topicLabels) {
-            const normalized = foldText(label);
-            const key = TOPIC_ALIASES.get(normalized) ?? normalized;
-            if (!topics.has(key)) topics.set(key, DEFAULT_TOPIC_LABELS.get(key) ?? label);
-        }
-
-        const searchText = normalizeSearch([
-            summary,
-            ...topics.values(),
+        const labels = forGift(item);
+        const searchable = searchText([
+            item.title,
+            item.description,
+            ...labels,
             item.throne_url ? "Throne" : "",
             ...stores.values()
         ].join(" "));
 
-        return { ...item, topics, stores, searchText };
+        return { ...item, labels, labelKeys: new Set(labels.map(keyFor)), stores, searchable };
     }
 
     function renderItems() {
         const store = ui.store.value;
-        const terms = normalizeSearch(ui.search.value).split(" ").filter(Boolean);
-        const selectedTopics = [...state.selectedTopics];
+        const terms = searchText(ui.search.value).split(" ").filter(Boolean);
+        const selectedLabels = [...state.selectedLabels];
         const items = state.items.filter(item =>
-            selectedTopics.every(topic => item.topics.has(topic)) &&
-            terms.every(term => item.searchText.includes(term))
-        ).filter(item => !store || item.stores.has(store));
+            (!store || item.stores.has(store)) &&
+            selectedLabels.every(label => item.labelKeys.has(label)) &&
+            terms.every(term => item.searchable.includes(term))
+        );
         const total = state.items.length;
-        const hasFilters = Boolean(store) || selectedTopics.length > 0 || ui.search.value.trim() !== "";
+        const hasFilters = Boolean(store) || selectedLabels.length > 0 || ui.search.value.trim() !== "";
         const totalLabel = `${total} ${total === 1 ? "gift" : "gifts"}`;
 
-        for (const button of ui.topics.querySelectorAll("button")) {
-            button.setAttribute("aria-pressed", state.selectedTopics.has(button.dataset.supportTopic));
+        ui.labelCount.textContent = selectedLabels.length ? " (" + selectedLabels.length + ")" : "";
+        for (const checkbox of ui.labelOptions.querySelectorAll("input")) {
+            checkbox.checked = state.selectedLabels.has(checkbox.value);
         }
         ui.clear.hidden = !hasFilters;
         ui.resultCount.textContent = hasFilters ? `Showing ${items.length} of ${totalLabel}` : totalLabel;
@@ -402,34 +341,44 @@
         }
     }
 
-    function populateTopics() {
-        const availableTopics = new Map();
+    function filterLabelOptions() {
+        const query = searchText(ui.labelSearch.value);
+        let hasMatches = false;
 
+        for (const option of ui.labelOptions.children) {
+            option.hidden = !searchText(option.textContent).includes(query);
+            if (!option.hidden) hasMatches = true;
+        }
+        ui.labelEmpty.hidden = hasMatches;
+    }
+
+    function populateLabels() {
+        const names = new Map();
         for (const item of state.items) {
-            for (const [key, label] of item.topics) {
-                if (!availableTopics.has(key)) availableTopics.set(key, label);
+            for (const label of item.labels) {
+                const key = keyFor(label);
+                if (!names.has(key)) names.set(key, label);
             }
         }
 
-        for (const topic of state.selectedTopics) {
-            if (!availableTopics.has(topic)) state.selectedTopics.delete(topic);
+        for (const key of state.selectedLabels) {
+            if (!names.has(key)) state.selectedLabels.delete(key);
         }
 
-        const customTopics = [...availableTopics.keys()]
-            .filter(key => !DEFAULT_TOPIC_LABELS.has(key))
-            .sort((first, second) => availableTopics.get(first).localeCompare(availableTopics.get(second)));
-        const topicKeys = [...DEFAULT_TOPIC_LABELS.keys(), ...customTopics]
-            .filter(key => availableTopics.has(key));
-        const buttons = topicKeys.map(key => {
-            const button = makeElement("button", "", availableTopics.get(key));
-            button.type = "button";
-            button.dataset.supportTopic = key;
-            button.setAttribute("aria-controls", itemsHost.id);
-            return button;
-        });
+        const options = [...names].sort(([, first], [, second]) => first.localeCompare(second))
+            .map(([key, name]) => {
+                const checkbox = makeElement("input");
+                checkbox.type = "checkbox";
+                checkbox.value = key;
+                checkbox.setAttribute("aria-controls", itemsHost.id);
+                const label = makeElement("label");
+                label.append(checkbox, makeElement("span", "", name));
+                return label;
+            });
 
-        ui.topicFilters.hidden = buttons.length === 0;
-        ui.topics.replaceChildren(...buttons);
+        ui.labelOptions.replaceChildren(...options);
+        ui.labelFilters.hidden = options.length === 0;
+        filterLabelOptions();
     }
 
     function populateStores() {
@@ -457,7 +406,7 @@
         if (ui.retailerInstructions) {
             ui.retailerInstructions.hidden = state.items.every(item => item.throne_url);
         }
-        populateTopics();
+        populateLabels();
         populateStores();
         ui.controls.hidden = state.items.length === 0;
         clearStatus();
@@ -630,22 +579,19 @@
     function bindEvents() {
         ui.search.addEventListener("input", renderItems);
         ui.store.addEventListener("change", renderItems);
-        ui.topics.addEventListener("click", event => {
-            const button = event.target.closest("button[data-support-topic]");
-            if (!button) return;
-
-            const topic = button.dataset.supportTopic;
-            if (state.selectedTopics.has(topic)) {
-                state.selectedTopics.delete(topic);
-            } else {
-                state.selectedTopics.add(topic);
-            }
+        ui.labelSearch.addEventListener("input", filterLabelOptions);
+        ui.labelOptions.addEventListener("change", event => {
+            const checkbox = event.target;
+            if (checkbox.checked) state.selectedLabels.add(checkbox.value);
+            else state.selectedLabels.delete(checkbox.value);
             renderItems();
         });
         ui.clear.addEventListener("click", () => {
             ui.search.value = "";
             ui.store.value = "";
-            state.selectedTopics.clear();
+            ui.labelSearch.value = "";
+            state.selectedLabels.clear();
+            filterLabelOptions();
             ui.search.focus();
             renderItems();
         });

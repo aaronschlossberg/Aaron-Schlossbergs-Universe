@@ -140,6 +140,7 @@
 </script>
 
 <script defer src="/assets/js/main.js"></script>
+<script defer src="/assets/js/support-gift-labels.js"></script>
 <script defer src="/assets/js/pages/support.js"></script>
 </head>
 <body class="support-page">
@@ -188,18 +189,26 @@
 
             <div class="support-registry-controls" data-support-controls hidden>
                 <label class="support-control">
-                    <span>Search gifts</span> <input type="search" data-support-search placeholder="Search by gift, topic, category, or store" autocomplete="off" aria-controls="support-gift-results">
+                    <span>Search gifts</span> <input type="search" data-support-search placeholder="Search by gift, label, or store" autocomplete="off" aria-controls="support-gift-results">
                 </label>
-                <fieldset class="support-topic-filters" data-support-topic-filters hidden>
-                    <legend>Filter gifts</legend>
-                    <div class="support-topic-options" data-support-topics></div>
-                </fieldset>
-                <label class="support-control support-store-filter" data-support-store-filter hidden>
-                    <span>Store</span>
-                    <select data-support-store aria-controls="support-gift-results">
-                        <option value="">All stores</option>
-                    </select>
-                </label>
+                <div class="support-filter-bar">
+                    <details class="support-label-filters" data-support-label-filters hidden>
+                        <summary>Filter gifts<span data-support-label-count></span></summary>
+                        <div class="support-label-panel">
+                            <label class="support-control">
+                                <span>Find a label</span> <input type="search" data-support-label-search autocomplete="off">
+                            </label>
+                            <p>Gifts match all checked labels.</p>
+                            <div class="support-label-options" data-support-label-options></div>
+                            <p data-support-label-empty hidden>No matching labels.</p>
+                        </div>
+                    </details>
+                    <label class="support-control support-store-filter" data-support-store-filter hidden>
+                        <select data-support-store aria-label="Store" aria-controls="support-gift-results">
+                            <option value="">All stores</option>
+                        </select>
+                    </label>
+                </div>
                 <div class="support-filter-summary">
                     <p data-support-result-count role="status"></p>
                     <button class="support-filter-clear" type="button" data-support-clear hidden>Clear search and filters</button>

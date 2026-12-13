@@ -52,6 +52,12 @@ alter table public.support_items
 comment on column public.support_items.source_stores is
     'Public names of the original retailers for a gift sent through Throne.';
 
+alter table public.support_items
+    add column if not exists labels text[];
+
+comment on column public.support_items.labels is
+    'Public gift labels. NULL uses the existing category and tags. An empty array clears the labels.';
+
 create table if not exists public.support_item_links (
     id uuid primary key default gen_random_uuid(),
     item_id uuid not null references public.support_items(id) on delete cascade,
@@ -169,6 +175,7 @@ begin
             item.description,
             item.category,
             item.tags,
+            item.labels,
             item.image_url,
             item.priority,
             item.sort_order,

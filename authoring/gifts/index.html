@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASU Gift Editor</title>
+    <link rel="stylesheet" href="gifts.css">
+    <script defer src="../../assets/js/support-gift-labels.js"></script>
+    <script defer src="batch.js"></script>
+    <script defer src="gifts.js"></script>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Gift Editor</h1>
+            <p>Edit Support gifts and prepare a batch for the Supabase SQL Editor.</p>
+        </header>
+
+        <section class="setup" aria-label="Load gifts">
+            <details>
+                <summary>Load your existing Supabase gifts</summary>
+                <p>Run this read-only query in Supabase SQL Editor. Download the result as CSV, then open it here.</p>
+                <textarea id="export-query" aria-label="Supabase export query" readonly rows="6"></textarea>
+                <div class="actions">
+                    <button id="copy-query" type="button">Copy query</button>
+                    <label class="file-control">Open Supabase CSV <input id="open-existing" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+                    </label>
+                </div>
+            </details>
+            <details open>
+                <summary>Add new Throne gifts</summary>
+                <p>Paste spreadsheet rows with <code>title</code> and <code>throne_url</code> headers, or open a CSV with those columns.</p>
+                <p>Optional columns are <code>description</code>, <code>image_url</code>, <code>labels</code>, <code>source_stores</code>, <code>priority</code>, <code>sort_order</code>, <code>quantity_wanted</code>, and <code>active</code>. Separate labels or stores with a vertical bar, as in <code>Toys | Harry Potter</code>.</p>
+                <label for="paste-gifts">Spreadsheet rows</label>
+                <textarea id="paste-gifts" rows="4" spellcheck="false" placeholder="title&#9;throne_url"></textarea>
+                <div class="actions">
+                    <button id="load-batch" type="button">Load pasted gifts</button>
+                    <button id="add-gift" type="button">Add one gift</button>
+                    <label class="file-control">Open wishlist CSV <input id="open-batch" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+                    </label>
+                </div>
+            </details>
+        </section>
+        <p id="status" role="status"></p>
+
+        <div id="workspace" class="workspace" hidden>
+            <section class="gift-list" aria-labelledby="row-heading">
+                <h2 id="row-heading">Gifts</h2>
+                <label for="find-gift">Find a gift</label>
+                <input id="find-gift" type="search">
+                <select id="gift-rows" size="12" aria-label="Gift rows"></select>
+                <p id="pending-count"></p>
+            </section>
+
+            <form id="gift-form" hidden>
+                <h2 id="gift-heading">Edit gift</h2>
+                <label>Title <input name="title" maxlength="180" required>
+                </label>
+                <label>Description
+                    <textarea name="description" rows="3" maxlength="1000"></textarea>
+                </label>
+                <fieldset>
+                    <legend>Labels</legend>
+                    <div id="assigned-labels" class="label-list"></div>
+                    <label>Choose an existing label
+                        <select id="label-picker"></select>
+                    </label>
+                    <div class="actions create-label">
+                        <label>New label <input id="new-label" maxlength="80">
+                        </label>
+                        <button id="add-label" type="button">Add label</button>
+                    </div>
+                </fieldset>
+                <label>Throne gift URL <input name="throne_url" type="url" placeholder="https://throne.com/…/item/…">
+                </label>
+                <label>Image URL or site path <input name="image_url" placeholder="https://…">
+                </label>
+                <label>Source stores <input name="source_stores" placeholder="eBay | Amazon">
+                </label>
+                <div class="order-fields">
+                    <label>Priority
+                        <select name="priority">
+                            <option value="1">1 · Most wanted</option>
+                            <option value="2">2 · Would love</option>
+                            <option value="3">3 · Nice to have</option>
+                        </select>
+                    </label>
+                    <label>Sort order <input name="sort_order" type="number" step="1">
+                    </label>
+                    <label>Quantity wanted <input name="quantity_wanted" type="number" step="1" min="1" max="99">
+                    </label>
+                </div>
+                <div class="actions">
+                    <label class="checkbox"><input name="active" type="checkbox"> Show on the Support page</label>
+                    <button id="remove-gift" type="button" hidden>Remove from batch</button>
+                </div>
+            </form>
+        </div>
+
+        <section id="batch" class="batch" aria-labelledby="batch-heading" hidden>
+            <h2 id="batch-heading">Apply the batch</h2>
+            <p>Review your gifts, prepare the SQL, then paste it into the Supabase SQL Editor.</p>
+            <button id="prepare-sql" type="button">Prepare SQL</button>
+            <div id="sql-output" hidden>
+                <label for="batch-sql">SQL to run in Supabase</label>
+                <textarea id="batch-sql" readonly rows="9" spellcheck="false"></textarea>
+                <div class="actions">
+                    <button id="copy-sql" type="button">Copy SQL</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
