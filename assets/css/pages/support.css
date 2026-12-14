@@ -26,7 +26,7 @@
 .support-hero {
     position: relative;
     overflow: hidden;
-    padding: clamp(2rem, 5vw, 4.25rem);
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.35rem, 5vw, 4.25rem);
     text-align: center;
 }
 
@@ -77,14 +77,11 @@
     line-height: 1.05;
 }
 
-.support-hero > p {
-    margin: 0.8rem 0 0;
-    font-size: 1.05rem;
-    text-align: center;
-}
-
 .support-hero .support-hero-lede {
+    margin: 0;
     font-size: clamp(1.08rem, 2vw, 1.28rem);
+    text-align: center;
+    text-wrap: balance;
 }
 
 .support-hero-actions,
@@ -237,6 +234,16 @@
     margin: 0;
 }
 
+.support-copy-link {
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.support-share-fallback {
+    margin-top: 0.75rem;
+}
+
 .support-option-mark {
     display: inline-grid;
     width: 3.25rem;
@@ -312,7 +319,10 @@
 .support-registry-controls[hidden],
 .support-label-filters[hidden],
 .support-store-filter[hidden],
-.support-filter-clear[hidden] {
+.support-filter-clear[hidden],
+.support-active-labels[hidden],
+.support-share-fallback[hidden],
+.support-button[hidden] {
     display: none;
 }
 
@@ -350,6 +360,7 @@
 }
 
 .support-label-filters {
+    position: relative;
     max-width: 100%;
 }
 
@@ -370,16 +381,18 @@
     color: var(--accent-text);
 }
 
-.support-label-filters[open] {
-    width: min(100%, 26rem);
-}
-
 .support-label-panel {
-    margin-top: 0.45rem;
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    z-index: 2;
+    width: min(22rem, calc(100vw - 4rem));
+    box-sizing: border-box;
     padding: 0.85rem;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: light-dark(#ffffff, var(--night-soft));
+    box-shadow: 0 12px 32px light-dark(rgba(60, 28, 34, 0.18), rgba(0, 0, 0, 0.42));
 }
 
 .support-label-panel p {
@@ -389,8 +402,9 @@
 }
 
 .support-label-options {
-    max-height: min(16rem, 45vh);
+    max-height: min(12rem, 36vh);
     overflow: auto;
+    overscroll-behavior: contain;
 }
 
 .support-label-options label {
@@ -415,7 +429,7 @@
     accent-color: var(--accent-strong);
 }
 
-:is(.support-label-filters summary, .support-label-options input, .support-filter-clear):focus-visible {
+:is(.support-label-filters summary, .support-label-options input, .support-filter-clear, .support-filter-chip):focus-visible {
     outline: 2px solid var(--link);
     outline-offset: 2px;
 }
@@ -432,6 +446,28 @@
 
 .support-filter-summary p {
     margin: 0;
+}
+
+.support-active-labels {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.support-filter-chip {
+    min-height: 32px;
+    gap: 0.4rem;
+    border: 1px solid var(--line);
+    font-family: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.support-filter-chip:hover {
+    border-color: var(--accent-text);
 }
 
 .support-filter-clear {
@@ -471,12 +507,16 @@
     margin-top: 0.45rem;
 }
 
+.support-registry-section .support-section-heading {
+    margin-bottom: 0.75rem;
+}
+
 .support-wishlist-links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.35rem 1.25rem;
-    margin-top: 1.25rem;
+    margin: 0 0 1.4rem;
     font-size: 0.9rem;
 }
 
@@ -512,6 +552,12 @@
     min-width: 0;
     flex-direction: column;
     overflow: hidden;
+}
+
+.support-show-more {
+    display: flex;
+    width: fit-content;
+    margin: 1.4rem auto 0;
 }
 
 .support-gift-media {
@@ -568,6 +614,10 @@
 .support-chip-priority {
     background: var(--accent);
     color: #ffffff;
+}
+
+.support-gift-qualifier {
+    color: var(--accent-text);
 }
 
 .support-gift-description {

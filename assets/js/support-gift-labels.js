@@ -8,6 +8,7 @@
         ["Posters", "Poster"],
         ["Switch Games", "Switch game"],
         ["Board Games", "Board game"],
+        ["Tech", "Electronics", "Electronics/Tech"],
         ["Stuffed Animals", "Stuffed animal", "Plushies", "Plushie", "Plushies/Stuffed Animals"],
         ["Video Games + Accessories", "Video Game + Accessories"]
     ];
@@ -34,14 +35,14 @@
         return fold(cleanLabel(value));
     }
 
-    const preferredByKey = new Map(preferredNames.flatMap(([name, ...aliases]) =>
-        [name, ...aliases].map(alias => [keyFor(alias), name])
+    const aliasesByKey = new Map(preferredNames.flatMap(names =>
+        names.map(alias => [keyFor(alias), names])
     ));
 
     function uniqueLabels(values) {
         const labels = new Map();
         for (const value of Array.isArray(values) ? values : []) {
-            const name = preferredByKey.get(keyFor(value)) || cleanLabel(value);
+            const name = aliasesByKey.get(keyFor(value))?.[0] || cleanLabel(value);
             const key = keyFor(name);
             if (key && !labels.has(key)) labels.set(key, name);
         }
@@ -53,6 +54,11 @@
             .replace(/[^\p{L}\p{N}]+/gu, " ")
             .replace(/\blegos\b/g, "lego")
             .trim();
+    }
+
+    function labelSearchText(label) {
+        const names = aliasesByKey.get(keyFor(label)) || [label];
+        return searchText(names.join(" "));
     }
 
     function legacyCategories(value) {
@@ -84,5 +90,5 @@
         return uniqueLabels([...categories, ...inferred]);
     }
 
-    globalThis.supportGiftLabels = Object.freeze({ forGift, keyFor, searchText, uniqueLabels });
+    globalThis.supportGiftLabels = Object.freeze({ forGift, keyFor, searchText, labelSearchText, uniqueLabels });
 })();

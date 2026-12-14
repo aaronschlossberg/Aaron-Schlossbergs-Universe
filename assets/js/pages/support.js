@@ -4,8 +4,9 @@
     if (!itemsHost) return;
 
     const STORAGE_KEY = "asu-support-claims-v1";
+    const GIFT_BATCH_SIZE = 12;
     const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    const { forGift, keyFor, searchText } = globalThis.supportGiftLabels;
+    const { forGift, keyFor, searchText, labelSearchText } = globalThis.supportGiftLabels;
     const ui = {
         status: document.querySelector("[data-support-status]"),
         empty: document.querySelector("[data-support-empty]"),
@@ -15,6 +16,7 @@
         retailerInstructions: document.querySelector("[data-support-retailer-instructions]"),
         search: document.querySelector("[data-support-search]"),
         labelFilters: document.querySelector("[data-support-label-filters]"),
+        labelToggle: document.querySelector("[data-support-label-filters] summary"),
         labelCount: document.querySelector("[data-support-label-count]"),
         labelSearch: document.querySelector("[data-support-label-search]"),
         labelOptions: document.querySelector("[data-support-label-options]"),
@@ -22,7 +24,12 @@
         storeFilter: document.querySelector("[data-support-store-filter]"),
         store: document.querySelector("[data-support-store]"),
         resultCount: document.querySelector("[data-support-result-count]"),
+        activeLabels: document.querySelector("[data-support-active-labels]"),
         clear: document.querySelector("[data-support-clear]"),
+        showMore: document.querySelector("[data-support-show-more]"),
+        copySite: document.querySelector("[data-support-copy-site]"),
+        shareFallback: document.querySelector("[data-support-share-fallback]"),
+        shareUrl: document.querySelector("[data-support-share-url]"),
         claimsSection: document.querySelector("[data-support-claims-section]"),
         claims: document.querySelector("[data-support-claims]"),
         dialog: document.querySelector("[data-support-dialog]"),
@@ -38,7 +45,9 @@
         items: [],
         claims: [],
         activeClaim: null,
-        selectedLabels: new Set()
+        labelNames: new Map(),
+        selectedLabels: new Set(),
+        visibleLimit: GIFT_BATCH_SIZE
     };
     let toastTimer = 0;
 
@@ -88,6 +97,23 @@
         toastTimer = window.setTimeout(() => {
             ui.toast.hidden = true;
         }, 5200);
+    }
+
+    async function copySiteLink() {
+        const canonical = document.querySelector('link[rel="canonical"]');
+        const url = new URL("/", canonical?.href || document.baseURI).href;
+
+        try {
+            await navigator.clipboard.writeText(url);
+            ui.shareFallback.hidden = true;
+            showToast("Site link copied.");
+        } catch {
+            ui.shareUrl.value = url;
+            ui.shareFallback.hidden = false;
+            ui.shareUrl.focus();
+            ui.shareUrl.select();
+            showToast("Copy the selected link.");
+        }
     }
 
     function readStoredTokens() {
@@ -172,7 +198,7 @@
     function priorityLabel(priority) {
         if (priority === 1) return "Most wanted";
         if (priority === 2) return "Would love";
-        return "Nice to have";
+        return "";
     }
 
     function imageForItem(item) {
@@ -263,24 +289,29 @@
     function createGiftCard(item) {
         const card = makeElement("article", "support-gift-card");
         const content = makeElement("div", "support-gift-content");
-        const meta = makeElement("div", "support-gift-meta");
-        const priority = makeElement(
-            "span",
-            "support-chip support-chip-priority",
-            priorityLabel(Number(item.priority))
-        );
-        const labels = item.labels.slice(0, 2).map(label => makeElement("span", "support-chip", label));
+        const chips = item.labels.slice(0, 2).map(label => makeElement("span", "support-chip", label));
+        const priority = priorityLabel(Number(item.priority));
+        if (priority) chips.unshift(makeElement("span", "support-chip support-chip-priority", priority));
+        if (chips.length) {
+            const meta = makeElement("div", "support-gift-meta");
+            meta.append(...chips);
+            content.append(meta);
+        }
+
         const title = makeElement("h3", "", item.title);
-        const description = makeElement(
-            "p",
-            "support-gift-description",
-            item.description || "A gift idea from Aaron’s list."
-        );
+        const qualifier = item.title.match(/\((?:size\s+[^()]+|case only)\)$/i);
+        if (qualifier) {
+            title.replaceChildren(
+                item.title.slice(0, qualifier.index),
+                makeElement("span", "support-gift-qualifier", qualifier[0])
+            );
+        }
+        content.append(title);
+        if (item.description) {
+            content.append(makeElement("p", "support-gift-description", item.description));
+        }
+
         const throneUrl = safeUrl(item.throne_url);
-
-        meta.append(priority, ...labels);
-        content.append(meta, title, description);
-
         const stores = [...item.stores.values()].join(", ");
         if (stores || !throneUrl) {
             const prefix = throneUrl ? "From" : "Available from";
@@ -300,18 +331,43 @@
     function prepareGift(item) {
         const stores = giftStores(item);
         const labels = forGift(item);
+        const summary = item.description?.trim() || "";
+        const description = /^a gift idea from aaron[’']s list\.?$/i.test(summary) ? "" : summary;
         const searchable = searchText([
             item.title,
-            item.description,
-            ...labels,
+            description,
+            ...labels.map(labelSearchText),
             item.throne_url ? "Throne" : "",
             ...stores.values()
         ].join(" "));
 
-        return { ...item, labels, labelKeys: new Set(labels.map(keyFor)), stores, searchable };
+        return { ...item, description, labels, labelKeys: new Set(labels.map(keyFor)), stores, searchable };
     }
 
-    function renderItems() {
+    function renderLabelSelection() {
+        const count = state.selectedLabels.size;
+        ui.labelCount.textContent = count ? ` (${count})` : "";
+        for (const checkbox of ui.labelOptions.querySelectorAll("input")) {
+            checkbox.checked = state.selectedLabels.has(checkbox.value);
+        }
+
+        const chips = [...state.selectedLabels].map(key => {
+            const name = state.labelNames.get(key);
+            const chip = makeElement("button", "support-chip support-filter-chip", name);
+            const remove = makeElement("span", "", "×");
+            remove.setAttribute("aria-hidden", "true");
+            chip.type = "button";
+            chip.value = key;
+            chip.setAttribute("aria-label", `Remove ${name} filter`);
+            chip.append(remove);
+            return chip;
+        });
+
+        ui.activeLabels.replaceChildren(...chips);
+        ui.activeLabels.hidden = chips.length === 0;
+    }
+
+    function renderItems({ append = false } = {}) {
         const store = ui.store.value;
         const terms = searchText(ui.search.value).split(" ").filter(Boolean);
         const selectedLabels = [...state.selectedLabels];
@@ -322,23 +378,30 @@
         );
         const total = state.items.length;
         const hasFilters = Boolean(store) || selectedLabels.length > 0 || ui.search.value.trim() !== "";
-        const totalLabel = `${total} ${total === 1 ? "gift" : "gifts"}`;
+        const start = append ? itemsHost.childElementCount : 0;
+        const cards = items.slice(start, state.visibleLimit).map(createGiftCard);
+        if (append) itemsHost.append(...cards);
+        else itemsHost.replaceChildren(...cards);
 
-        ui.labelCount.textContent = selectedLabels.length ? " (" + selectedLabels.length + ")" : "";
-        for (const checkbox of ui.labelOptions.querySelectorAll("input")) {
-            checkbox.checked = state.selectedLabels.has(checkbox.value);
-        }
+        const visible = itemsHost.childElementCount;
+        const matches = `${items.length} ${hasFilters ? "matching " : ""}${items.length === 1 ? "gift" : "gifts"}`;
+        ui.resultCount.textContent = visible < items.length ? `Showing ${visible} of ${matches}` : matches;
+        ui.showMore.hidden = visible >= items.length;
         ui.clear.hidden = !hasFilters;
-        ui.resultCount.textContent = hasFilters ? `Showing ${items.length} of ${totalLabel}` : totalLabel;
+        renderLabelSelection();
 
-        itemsHost.replaceChildren(...items.map(createGiftCard));
         ui.empty.hidden = items.length > 0;
         if (!items.length) {
             ui.emptyTitle.textContent = total ? "No gifts match your filters" : "No gifts are available right now";
             ui.emptyCopy.textContent = total
                 ? "Try a different search or clear your filters."
-                : "Browse the full wishlists below for more gift ideas.";
+                : "Browse the full wishlists for more gift ideas.";
         }
+    }
+
+    function renderFilteredItems() {
+        state.visibleLimit = GIFT_BATCH_SIZE;
+        renderItems();
     }
 
     function filterLabelOptions() {
@@ -346,7 +409,7 @@
         let hasMatches = false;
 
         for (const option of ui.labelOptions.children) {
-            option.hidden = !searchText(option.textContent).includes(query);
+            option.hidden = !option.dataset.searchText.includes(query);
             if (!option.hidden) hasMatches = true;
         }
         ui.labelEmpty.hidden = hasMatches;
@@ -360,6 +423,7 @@
                 if (!names.has(key)) names.set(key, label);
             }
         }
+        state.labelNames = names;
 
         for (const key of state.selectedLabels) {
             if (!names.has(key)) state.selectedLabels.delete(key);
@@ -372,6 +436,7 @@
                 checkbox.value = key;
                 checkbox.setAttribute("aria-controls", itemsHost.id);
                 const label = makeElement("label");
+                label.dataset.searchText = labelSearchText(name);
                 label.append(checkbox, makeElement("span", "", name));
                 return label;
             });
@@ -577,14 +642,36 @@
     }
 
     function bindEvents() {
-        ui.search.addEventListener("input", renderItems);
-        ui.store.addEventListener("change", renderItems);
+        ui.search.addEventListener("input", renderFilteredItems);
+        ui.store.addEventListener("change", renderFilteredItems);
         ui.labelSearch.addEventListener("input", filterLabelOptions);
+        ui.labelFilters.addEventListener("keydown", event => {
+            if (event.key === "Escape" && ui.labelFilters.open) {
+                event.preventDefault();
+                ui.labelFilters.open = false;
+                ui.labelToggle.focus();
+            }
+        });
+        document.addEventListener("click", event => {
+            if (ui.labelFilters.open && !ui.labelFilters.contains(event.target)) {
+                ui.labelFilters.open = false;
+            }
+        });
         ui.labelOptions.addEventListener("change", event => {
             const checkbox = event.target;
             if (checkbox.checked) state.selectedLabels.add(checkbox.value);
             else state.selectedLabels.delete(checkbox.value);
-            renderItems();
+            renderFilteredItems();
+        });
+        ui.activeLabels.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+
+            const index = [...ui.activeLabels.children].indexOf(button);
+            state.selectedLabels.delete(button.value);
+            renderFilteredItems();
+            const next = ui.activeLabels.children[index] || ui.activeLabels.lastElementChild || ui.labelToggle;
+            next.focus();
         });
         ui.clear.addEventListener("click", () => {
             ui.search.value = "";
@@ -593,8 +680,20 @@
             state.selectedLabels.clear();
             filterLabelOptions();
             ui.search.focus();
-            renderItems();
+            renderFilteredItems();
         });
+        ui.showMore.addEventListener("click", () => {
+            const previousCount = itemsHost.childElementCount;
+            state.visibleLimit += GIFT_BATCH_SIZE;
+            renderItems({ append: true });
+            const nextTitle = itemsHost.children[previousCount]?.querySelector("h3");
+            if (nextTitle) {
+                nextTitle.tabIndex = -1;
+                nextTitle.focus();
+            }
+        });
+        ui.copySite.addEventListener("click", copySiteLink);
+        ui.copySite.hidden = false;
         ui.confirm.addEventListener("click", () => {
             if (state.activeClaim) {
                 updateClaim(state.activeClaim, "purchased", ui.confirm);
@@ -636,7 +735,7 @@
 
             if (!state.apiUrl) {
                 setStatus(
-                    "The gift list is being set up. You can browse the full wishlists below.",
+                    "The gift list is being set up. You can browse the full wishlists above.",
                     "setup"
                 );
                 return;
@@ -646,7 +745,7 @@
         } catch (error) {
             console.error("Support registry failed to load.", error);
             setStatus(
-                "The gift list is temporarily unavailable. You can browse the full wishlists below.",
+                "The gift list is temporarily unavailable. You can browse the full wishlists above.",
                 "error"
             );
         }

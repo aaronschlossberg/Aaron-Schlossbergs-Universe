@@ -155,16 +155,15 @@
         </nav>
 
         <section class="support-hero" aria-labelledby="support-title">
-            <h1 id="support-title">Support Aaron Schlossberg’s Universe</h1>
+            <h1 id="support-title">Support the Universe</h1>
             <p class="support-hero-lede">
-                Everything on this website remains free to explore. If something I’ve written, built, shared, or otherwise released into the universe has entertained you or sparked an idea, you can help fuel whatever comes next!
+                Everything here is free to explore. If you’ve enjoyed something I’ve made, you’re welcome to send a gift, leave a tip, or share it with a friend.
             </p>
-            <p>
-                People often say “buy me a coffee” or “buy me a beer.” I rarely drink coffee and don’t particularly like beer... but if you’d like to support my work and provide me with additional motivation, you can pick a gift, leave a small tip, or share something I made with someone else.
-            </p>
-            <!-- <div class="support-hero-actions" aria-label="Support page shortcuts">
-                <a class="support-button support-button-primary" href="#gift-list">Browse Gifts</a>
-            </div> -->
+            <nav class="support-hero-actions" aria-label="Support page shortcuts">
+                <a class="support-button support-button-primary" href="#gift-list">Browse gifts</a>
+                <a class="support-button support-button-secondary" href="#leave-a-tip">Leave a tip</a>
+                <a class="support-button support-button-secondary" href="#other-ways-to-support">Other ways to help</a>
+            </nav>
         </section>
 
         <aside class="support-holiday-note" data-seasonal-note data-seasonal-end="2027-01-08" aria-label="Holiday launch note">
@@ -177,6 +176,18 @@
                 <p>Some items I’d be excited to receive! </p>
                 <p class="text-small">(The gift list is maintained through <a href="https://www.throne.com/" target="_blank" rel="noopener noreferrer nofollow">Throne</a>, so that when you send a gift, my delivery address stays private.)</p>
             </div>
+
+            <nav class="support-wishlist-links" aria-label="Full wishlists">
+                <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Full Throne wishlist</a>
+                <a data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/amazon.svg" alt="" width="20" height="20">
+                    Amazon wishlist
+                </a>
+                <a data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">
+                    <img src="/assets/img/support/steam.svg" alt="" width="20" height="20">
+                    Steam wishlist
+                </a>
+            </nav>
 
             <div class="support-registry-explainer" data-support-retailer-instructions hidden>
                 <ol>
@@ -211,6 +222,7 @@
                 </div>
                 <div class="support-filter-summary">
                     <p data-support-result-count role="status"></p>
+                    <div class="support-active-labels" data-support-active-labels role="group" aria-label="Selected gift labels" hidden></div>
                     <button class="support-filter-clear" type="button" data-support-clear hidden>Clear search and filters</button>
                 </div>
             </div>
@@ -219,30 +231,17 @@
                 Connecting to the gift list…
             </div>
             <div class="support-gift-grid centered-card-row" id="support-gift-results" data-support-items></div>
+            <button class="support-button support-button-secondary support-show-more" type="button" data-support-show-more aria-controls="support-gift-results" hidden>Show more gifts</button>
             <div class="support-empty-state" data-support-empty hidden>
                 <h3 data-support-empty-title>No gifts to show</h3>
-                <p data-support-empty-copy>Browse the full wishlists below for more gift ideas.</p>
+                <p data-support-empty-copy>Browse the full wishlists for more gift ideas.</p>
             </div>
-
-            <nav class="support-wishlist-links" aria-label="Full wishlists">
-                <a data-config-link="throneWishlist" data-external href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Full Throne wishlist</a>
-                <p>|</p>
-                <a data-config-link="amazonWishlist" data-external href="https://www.amazon.com/hz/wishlist/ls/1DI3XQY2GO7HC/" target="_blank" rel="noopener noreferrer">
-                    <img src="/assets/img/support/amazon.svg" alt="" width="20" height="20">
-                    Amazon wishlist
-                </a>
-                <p>|</p>
-                <a data-config-link="steamWishlist" data-external href="https://store.steampowered.com/wishlist/id/lord-helix/" target="_blank" rel="noopener noreferrer">
-                    <img src="/assets/img/support/steam.svg" alt="" width="20" height="20">
-                    Steam wishlist
-                </a>
-            </nav>
         </section>
 
         <section class="support-section" id="leave-a-tip" aria-labelledby="tip-heading">
             <div class="support-section-heading">
                 <h2 id="tip-heading">Leave a Tip</h2>
-                <p>If choosing a particular gift is not your thing, you can send any amount through PayPal or Venmo.</p>
+                <p>If choosing a particular gift is not your thing, you can send any amount through Venmo or PayPal.</p>
             </div>
 
             <div class="support-option-grid centered-card-row">
@@ -301,7 +300,7 @@
             </div>
         </section>
 
-        <section class="support-section" aria-labelledby="other-support-heading">
+        <section class="support-section" id="other-ways-to-support" aria-labelledby="other-support-heading">
             <div class="support-section-heading">
                 <h2 id="other-support-heading">Other Ways to Support</h2>
                 <p>Financial support is only one option. Attention, conversation, and sharing can be just as meaningful.</p>
@@ -310,6 +309,10 @@
                 <article class="support-small-card">
                     <h3>Share the Site</h3>
                     <p>Send <a href="/">Aaron Schlossberg’s Universe</a> or one of its pages to someone who might enjoy it.</p>
+                    <button class="support-button support-button-secondary support-copy-link" type="button" data-support-copy-site hidden>Copy site link</button>
+                    <label class="support-control support-share-fallback" data-support-share-fallback hidden>
+                        <span>Site link</span> <input type="url" data-support-share-url readonly>
+                    </label>
                 </article>
                 <article class="support-small-card">
                     <h3>Read &amp; Explore</h3>
