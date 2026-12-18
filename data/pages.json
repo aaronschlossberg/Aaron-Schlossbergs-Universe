@@ -719,6 +719,14 @@
         ],
         "generatedBy": "compendium"
     },
+    "/updates/": {
+        "title": "Building the Universe | Aaron Schlossberg’s Universe",
+        "description": "Follow Aaron Schlossberg as he builds this website, from the first sketches of new features to the little fixes that make them easier to use.",
+        "breadcrumbLabel": "Site Updates",
+        "extraStyles": [
+            "/assets/css/pages/update-stories.css"
+        ]
+    },
     "/contact/": {
         "title": "Contact Aaron L. Schlossberg | Aaron Schlossberg’s Universe",
         "description": "Contact Aaron L. Schlossberg about web development, writing, creative projects, collaborations, opportunities, and other work.",

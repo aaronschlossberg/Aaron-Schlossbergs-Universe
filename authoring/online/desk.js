@@ -59,7 +59,7 @@ async function api(viewOrInput, query = {}) {
 }
 
 function workPanel(id) {
-    for (const name of ["selection", "editor", "ordering", "navigation"]) $(name).hidden = id !== name;
+    for (const name of ["selection", "editor", "ordering", "navigation", "journal"]) $(name).hidden = id !== name;
 }
 
 function canLeave() {
@@ -86,7 +86,7 @@ async function run(operation) {
 
 function renderCatalog() {
     const { section, catalog: content, route } = state;
-    if (section === "navigation" || !content) return;
+    if (section === "navigation" || section === "journal" || !content) return;
     $("catalog-title").textContent = sectionInfo[section].label;
     $("new-entry").hidden = !sectionInfo[section].type;
     $("new-entry").textContent = sectionInfo[section].add || "";
@@ -304,21 +304,92 @@ function renderMenu() {
     $("nav-rows").replaceChildren(...rows(state.menu.links, 0));
 }
 
+let archive;
+const journalForm = $("journal-form");
+const field = key => journalForm.elements.namedItem(key);
+const journalList = $("journal-list");
+function openJournal(data, id = "") {
+    archive = data;
+    journalList.replaceChildren(new Option("New entry",""), ...data.rows.filter(r=>r.type==="Development").map(r =>
+        new Option((r.published ? "" : "Draft · ") + r.date + " · " + (/^\d+$/.test(r.id) ? "#" + r.id + " · " : "") + r.title,r.id)));
+    journalList.value = id;
+    editJournal();
+}
+function editJournal() {
+    const row = archive.rows.find(r=>r.id === journalList.value);
+    const today = new Date().toLocaleDateString("sv-SE",{timeZone:"America/New_York"});
+    journalForm.reset();
+    for (const input of journalForm.elements) {
+        if (input.name) input.value = row?.[input.name] ?? "";
+    }
+    field("published").checked = Boolean(row?.published);
+    field("id").readOnly = Boolean(row);
+    field("type").value = "Development";
+    field("area").value = row?.area || "Sitewide";
+    field("date").value = row?.date || today;
+    $("journal-remove").hidden = !row;
+    state.dirty = false;
+}
+function choices(id,items) {
+    $(id).replaceChildren(...items.map(text=>{
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = text;
+        label.append(box,text);
+        return label;
+    }));
+}
+function selected(id) {
+    return [...$(id).querySelectorAll("input:checked")].map(box=>"• " + box.value).join("\n");
+}
+journalList.onchange = () => {
+    if (canLeave()) { editJournal(); status(""); }
+    else journalList.value = field("id").readOnly ? field("id").value : "";
+};
+journalForm.oninput = event => { if (event.target.name) setDirty(); };
+$("journal-log").oninput = event => choices("journal-commits",event.target.value.split("\n").filter(Boolean));
+const caption = $("journal-caption");
+caption.oninput = () => { $("journal-count").textContent = Array.from(caption.value).length + " characters"; };
+$("journal-caption-build").onclick = () => {
+    caption.value = [field("summary").value,selected("journal-commits")].filter(Boolean).join("\n\n");
+    caption.oninput();
+};
+$("journal-copy").onclick = () => run(async()=>{
+    await navigator.clipboard.writeText(caption.value);
+    status("Caption copied.");
+});
+function saveJournal(remove) {
+    const row = {...archive.rows.find(r=>r.id===journalList.value), ...Object.fromEntries(new FormData(journalForm))};
+    row.id ||= slugify(row.title);
+    row.published = field("published").checked;
+    if (!confirm(remove ? "Delete this entry and commit to GitHub?" : "Commit this entry to GitHub and trigger a build?")) return;
+    run(async()=>{
+        const result = await api({ action:"journal",revision:archive.revision,original:journalList.value,row,remove });
+        openJournal(result,remove ? "" : row.id);
+        resultStatus(result,"Site Updates saved.");
+    });
+}
+journalForm.onsubmit = event => { event.preventDefault(); saveJournal(false); };
+$("journal-remove").onclick = () => saveJournal(true);
+
 async function showSection(section) {
+    const journal = section === "journal";
+    if (journal) openJournal(await api("journal"));
     const menu = section === "navigation" ? await api("navigation") : null;
     state.section = section;
     state.menu = menu;
     state.route = "";
     state.dirty = false;
-    $("catalog").hidden = Boolean(menu);
-    $("workspace").classList.toggle("menu-only", Boolean(menu));
+    $("catalog").hidden = Boolean(menu || journal);
+    $("workspace").classList.toggle("menu-only", Boolean(menu || journal));
     $("catalog-search").value = "";
     for (const button of sectionButtons) {
         if (button.dataset.section === section) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
     }
     if (menu) renderMenu();
-    workPanel(menu ? "navigation" : "selection");
+    workPanel(journal ? "journal" : menu ? "navigation" : "selection");
     renderCatalog();
     status("");
 }

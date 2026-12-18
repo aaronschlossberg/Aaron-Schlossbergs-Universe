@@ -40,6 +40,7 @@
                 <button type="button" data-section="info">Info Sprawlings</button>
                 <button type="button" data-section="pages">Pages</button>
                 <button type="button" data-section="drafts">Drafts</button>
+                <button type="button" data-section="journal">Site Updates</button>
                 <button type="button" data-section="navigation">Navigation</button>
             </nav>
 
@@ -203,6 +204,40 @@
                         <ol class="ordered-list" id="order-rows"></ol>
                     </section>
 
+                    <section id="journal" hidden>
+                        <h2>Site Updates</h2>
+                        <label>Open an entry or start a new one<select id="journal-list"></select></label>
+                        <form id="journal-form">
+                            <input type="hidden" name="type" value="Development">
+                            <label>Date (YYYY-MM-DD or YYYY-MM)<input required name="date"></label>
+                            <label>Title<input name="title" required></label>
+                            <label>Update number (use the original number, or leave blank for an unnumbered story)<input name="id" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+                            <input type="hidden" name="area">
+                            <label>Opening paragraph (also shown on Home)<textarea required name="summary" rows="3"></textarea></label>
+                            <label>Rest of post (leave a blank line between paragraphs)<textarea name="body" rows="12"></textarea></label>
+                            <label>Related page<input name="link" placeholder="/support/"></label>
+                            <details><summary>Screenshots and social links</summary>
+                                <label>Image path or URL<input name="image"></label>
+                                <label>After image for comparison<input name="after"></label>
+                                <label>Screenshot description<input name="alt"></label>
+                                <label>Instagram post URL<input name="instagram"></label>
+                                <label>Facebook post URL<input name="facebook"></label>
+                                <label>LinkedIn post URL<input name="linkedin"></label>
+                            </details>
+                            <label><input name="published" type="checkbox"> Include in public build</label>
+                            <p>Saving commits this record to GitHub, including unpublished entries. Keep private material out of the repository.</p>
+                            <div><button type="submit">Save to GitHub</button> <button type="button" id="journal-remove">Delete entry</button></div>
+                        </form>
+                        <details><summary>Prepare a caption or review Git history locally</summary>
+                            <p>Paste one commit subject per line. Select the ones to include in your caption. This scratchpad is never saved.</p>
+                            <textarea id="journal-log" rows="4" aria-label="Commit subjects"></textarea>
+                            <div id="journal-commits"></div>
+                            <button type="button" id="journal-caption-build">Use summary and selected commits</button>
+                            <textarea id="journal-caption" rows="6" aria-label="Social caption"></textarea>
+                            <output id="journal-count"></output>
+                            <button type="button" id="journal-copy">Copy caption</button>
+                        </details>
+                    </section>
                     <section id="navigation" hidden aria-labelledby="navigation-title">
                         <header class="panel-heading">
                             <div><h2 id="navigation-title">Main navigation</h2><p>A dropdown can have a link of its own. Leave its URL blank to make it a menu button.</p></div>

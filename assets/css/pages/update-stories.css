@@ -1,0 +1,116 @@
+.journal {
+    width:min(94%,49rem);
+    margin:1.5rem auto 4rem;
+    line-height:1.75;
+    overflow-wrap:anywhere;
+}
+.u-paper {
+    scroll-margin-top:9rem;
+    margin:1.5rem auto;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-top:4px solid var(--accent);
+    border-radius:1rem;
+    box-shadow:0 8px 24px rgb(0 0 0 / 8%);
+    padding:clamp(1.15rem,4vw,3rem);
+}
+.u-paper :is(h1,h2) {
+    font-size:clamp(1.55rem,4vw,2.15rem);
+    line-height:1.25;
+    margin:.45rem auto 1.2rem;
+    color:var(--accent-text);
+    text-align:center;
+}
+.u-paper p {margin:1em auto; font-size:1.06rem}
+.u-intro,.u-links,.u-date {text-align:center}
+.u-intro h1 {font-size:clamp(2rem,5vw,3rem)}
+.u-date {font-size:.95rem; color:var(--accent-dark)}
+.u-paper a,.u-nav a,.u-paper summary {color:var(--accent-text); text-underline-offset:.2em}
+.u-paper h2 a {text-decoration:none}
+.u-paper a:hover,.u-paper summary:hover {text-decoration:underline}
+.u-paper details,.u-paper:not(.u-intro) .u-links {border-top:1px solid var(--line);padding-top:1rem;margin-top:1.3rem}
+.u-paper summary {font-weight:700;cursor:pointer}
+.u-paper ul {text-align:left;padding-left:1.3rem}
+.u-nav,.j-shots {display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+.j-shots figure {flex:1 1 16rem;min-width:0;margin:0}
+.j-shots img {width:100%;height:auto}
+.u-paper .j-shots {margin:1.5rem auto}
+.u-paper .j-shots img {display:block;border-radius:.65rem;border:1px solid var(--line);box-sizing:border-box}
+:is(.u-paper,.u-reader) > ul {padding-inline-start:1.45rem;margin:1rem 0}
+:is(.u-paper,.u-reader) > ul li {margin:.45rem 0;padding-inline-start:.2rem}
+.u-paper li::marker {color:var(--accent-text)}
+:is(.u-paper,.u-reader) > :is(p,ul) a {color:var(--link);text-decoration:underline;text-underline-offset:.15em}
+.u-retrospectives {text-align:center;margin:2.2rem auto 1.2rem}
+
+.journal article:has(.u-expand) {scroll-margin-top:0;padding-block:1.4rem}
+.u-paper .u-expand {border:0;margin:0;padding:0}
+.u-paper .u-expand summary {
+    list-style:none;
+    font-weight:400;
+    text-decoration:none;
+    color:var(--ink);
+}
+.u-expand summary::-webkit-details-marker {display:none}
+.u-expand summary:focus-visible,.u-action:focus-visible {outline:3px solid var(--accent-text);outline-offset:4px}
+.u-preview {display:flex;align-items:center;gap:1.25rem;line-height:1.6}
+.u-preview img {
+    width:32%;
+    aspect-ratio:16/9;
+    object-fit:contain;
+    border-radius:.45rem;
+}
+.u-preview>span {
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:4;
+    overflow:hidden;
+}
+/* Both summary spans and buttons use the same outer dimensions. */
+.u-expand .u-action {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    inline-size:min(8rem,100%);
+    min-block-size:2.15rem;
+    margin:.85rem auto 0;
+    padding:.35rem .65rem;
+    border:1px solid var(--line);
+    border-radius:2rem;
+    background:transparent;
+    color:var(--accent-text);
+    font:inherit;
+    font-size:.9rem;
+    line-height:1.2;
+    font-weight:700;
+    cursor:pointer;
+}
+.u-expand .u-action[hidden],
+.u-expand[open] .u-preview,
+.u-expand[open] .u-more,
+.u-expand:not([open]) .u-less,
+.u-expand.is-ready[open] > summary {display:none}
+.u-expand .u-action:hover {background:var(--accent);color:white}
+.u-reader {
+    max-height:55vh;
+    max-height:55dvh;
+    overflow-y:auto;
+    scrollbar-gutter:stable both-edges;
+    scrollbar-color:var(--accent-text) transparent;
+    padding-inline:.55rem;
+    border-block:1px solid var(--line);
+    scroll-padding-block:.75rem;
+}
+.u-reader:focus-visible {outline:2px solid var(--accent-text);outline-offset:2px}
+.u-reader .j-shots {margin:.75rem auto}
+.u-reader .j-shots img {max-height:28vh;object-fit:contain;border:none}
+@media(pointer:coarse) {
+    .u-expand .u-action {min-block-size:2.5rem}
+}
+@media print {
+    .u-reader {overflow:visible;max-height:none}
+}
+@media(max-width:35rem){
+    .u-preview {flex-direction:column;gap:.85rem}
+    .u-preview img {width:min(100%,13rem)}
+}

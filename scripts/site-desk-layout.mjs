@@ -6,7 +6,7 @@ export const WRITINGS_FILE = "writings/index.html";
 export const NAVIGATION_FILE = "_partials/header.html";
 export const ORDER_FILE = "data/site-order.json";
 export const INFO_DIRECTORY = "data/info-sprawlings";
-export const ESSENTIAL_PAGES = new Set(["/", "/404.html", "/gone/", "/site-map/", "/writings/", "/projects/info-sprawlings/"]);
+export const ESSENTIAL_PAGES = new Set(["/updates/", "/", "/404.html", "/gone/", "/site-map/", "/writings/", "/projects/info-sprawlings/"]);
 export const htmlOptions = { sourceCodeLocationInfo: true };
 export const jsonText = value => JSON.stringify(value, null, 4) + "\n";
 

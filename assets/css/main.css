@@ -32,3 +32,30 @@
 
 /* Reusable helper classes */
 @import url("core/utilities.css");
+
+/* Home page journal preview */
+#latest-update {
+    text-align: center;
+    border-top: 4px solid var(--accent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-text) 6%, var(--card)), var(--card) 65%);
+}
+#latest-update .update-lead { max-width: 44rem; margin: 1rem auto 1.4rem; }
+#latest-update time { font-size: .93rem; color: var(--accent-dark); }
+#latest-update h3 { font-size: clamp(1.25rem, 3vw, 1.65rem); margin: .45rem 0; }
+#latest-update p { text-align: center; margin: .65rem auto; line-height: 1.7; }
+#latest-update a { color: var(--accent-text); text-underline-offset: .2em; }
+#latest-update .update-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+#latest-update .update-actions a {
+    border: 1px solid var(--line);
+    padding: .65rem 1.1rem;
+    border-radius: 2rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+#latest-update .update-actions a:first-child { color: white; background: var(--accent); }
+#latest-update .update-actions a:hover { text-decoration: underline; }
+
+/* Home card accents */
+#main-content:has(#latest-update) :is(.section, .highlight-card) {
+    border-top: 4px solid var(--accent);
+}

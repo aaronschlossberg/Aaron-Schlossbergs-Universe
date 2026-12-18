@@ -258,3 +258,11 @@ button.google-sign-in:hover { box-shadow: 0 0 0 2px var(--accent-soft); }
 .visual-content pre, .visual-object { padding: 0.55em 0.7em; border: 1px solid var(--border); border-radius: 0.35rem; background: var(--paper); }
 .visual-content hr { margin: 1.6em 0; border: 0; border-top: 1px solid var(--border); }
 .visual-object { display: inline-block; color: var(--muted); font: 0.85rem/1.4 system-ui, sans-serif; }
+
+#journal form, #journal details, #journal label { display:grid;gap:.6rem;margin-block:.8rem }
+#journal details {display:block}
+#journal summary {cursor:pointer}
+#journal textarea,#journal select {width:100%}
+#journal input[type=checkbox] {width:auto}
+#journal label:has(input[type=checkbox]) {display:flex;align-items:center}
+#journal [hidden] {display:none}

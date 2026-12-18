@@ -1,3 +1,6 @@
+import { journalPath, validateJournal } from "../../authoring/journal.mjs";
+import { createHash } from "node:crypto";
+const journalRevision = text => createHash("sha256").update(text).digest("hex");
 import { getStore } from "@netlify/blobs";
 import {
     configuration, DeskError, finishSignIn, isConfigured, requireAdmin,
@@ -63,6 +66,10 @@ async function commit(git, site, description, changes) {
 async function readApi(url, git, store) {
     const view = url.searchParams.get("view");
     const site = await snapshot(git);
+    if (view === "journal") {
+        const source = await site.read(journalPath);
+        return json({ rows: JSON.parse(source), revision: journalRevision(source) });
+    }
     if (view === "catalog") {
         const { blobs } = await store.list({ prefix: "pages/" });
         const drafts = [];
@@ -102,6 +109,23 @@ async function writeApi(request, git, store) {
     }
 
     const site = await snapshot(git);
+    if (input.action === "journal") {
+        const source = await site.read(journalPath);
+        requireRevision(journalRevision(source), input.revision, "Updates changed elsewhere. Reopen Site Updates.");
+        const rows = JSON.parse(source);
+        const index = rows.findIndex(row => row.id === input.original);
+        if (input.original && index < 0) throw new DeskError("Unknown update.");
+        if (input.remove && index >= 0) rows.splice(index, 1);
+        else if (index >= 0) rows[index] = input.row;
+        else rows.unshift(input.row);
+        try { validateJournal(rows); } catch (error) { throw new DeskError(error.message); }
+        const next = JSON.stringify(rows, null, 2) + "\n";
+        if (Buffer.byteLength(next) > 950000) throw new DeskError("The archive needs splitting before saving.");
+        const changes = new Map();
+        if (next !== source) changes.set(journalPath, next);
+        const result = await commit(git, site, "Update site journal", changes);
+        return json({ ...result, rows, revision: journalRevision(next) });
+    }
     if (input.action === "navigation") {
         const current = await navigation(site);
         requireRevision(current.revision, input.revision, "The menu changed. Reopen it before publishing.");

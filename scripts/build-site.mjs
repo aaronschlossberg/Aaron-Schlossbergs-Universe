@@ -1165,6 +1165,10 @@ async function buildSiteSearchIndex(
     infoIndex
 ) {
     const itemsByUrl = new Map();
+    for (const entry of journalEntries) {
+        const { title, section, topics, summary } = entry;
+        itemsByUrl.set(entry.url, { ...entry, searchFields: { title, section, topics, summary } });
+    }
 
     for (
         const piece of
@@ -1266,6 +1270,8 @@ async function buildSiteSearchIndex(
 await copyStaticSite();
 const release = await prepareSiteDeskOutput(OUTPUT_ROOT);
 await renderOutputPartials(release.hidden);
+const { buildJournal } = await import("./build-updates.mjs");
+const journalEntries = await buildJournal(OUTPUT_ROOT);
 await cp(path.join(SITE_ROOT, "authoring/online"), path.join(OUTPUT_ROOT, "admin"), { recursive: true });
 const visualFrame = path.join(OUTPUT_ROOT, "assets/site-desk-editor");
 await mkdir(visualFrame, { recursive: true });
