@@ -1,6 +1,8 @@
 {
     "personName": "Aaron L. Schlossberg",
     "alternatePersonName": "Aaron Schlossberg",
+    "personDescription": "Aaron L. Schlossberg is a Connecticut web developer, writer, and entrepreneur. He co-founded Fiction2Reality and Mayvene.",
+    "personProfileKeys": ["linkedin", "github", "medium", "quora", "instagram", "facebookProfile", "youtube", "reddit"],
     "defaultDescription": "Web developer, entrepreneur, writer, and creator exploring technology, storytelling, knowledge, and imaginative worlds.",
     "defaultOgImage": "https://www.aaronschlossberg.com/assets/img/og-aaron-schlossbergs-universe.png",
     "defaultOgImageType": "image/png",

@@ -72,14 +72,8 @@ function personNode(detailed) {
 
     if (!detailed) return node;
 
-    const socialKeys = [
-        "instagram", "instagramPhotography", "instagramWebsite",
-        "facebookProfile", "facebookPage", "x", "linkedin", "quora",
-        "medium", "substack", "spotify", "tiktok", "pinterest", "reddit",
-        "youtube", "github", "threads", "myspace"
-    ];
-
-    const sameAs = socialKeys
+    // Keep personal profiles separate from project channels and ordinary links.
+    const sameAs = config.personProfileKeys
         .map(key => config.links?.[key])
         .filter(Boolean)
         .map(value => {
@@ -92,12 +86,15 @@ function personNode(detailed) {
     return {
         ...node,
         givenName: "Aaron",
+        additionalName: "L.",
         familyName: "Schlossberg",
-        description: config.defaultDescription,
+        jobTitle: ["Web Developer", "Writer", "Entrepreneur"],
+        description: config.personDescription,
+        disambiguatingDescription: "Muhlenberg College graduate and co-founder of Fiction2Reality and Mayvene.",
         image: {
             "@type": "ImageObject",
             url: `${config.baseUrl}/assets/img/me_nachi_falls_circular.png`,
-            caption: "Aaron Schlossberg at Nachi Falls in Japan"
+            caption: `${config.personName} at Nachi Falls in Japan`
         },
         alumniOf: {
             "@type": "CollegeOrUniversity",
@@ -175,7 +172,8 @@ function breadcrumbNode(pathname, absoluteUrl) {
 
 function faqEntities(pathname, html) {
     const $ = load(html);
-    const items = $("main details[data-faq-item]").toArray();
+    // Snippet controls on visible text don't automatically apply to JSON-LD.
+    const items = $("main details[data-faq-item]").not("[data-omit-schema]").toArray();
     const ids = new Set();
 
     if (!items.length) {
@@ -338,6 +336,7 @@ function jsonLd(
                 `${config.baseUrl}/`,
             name:
                 config.siteName,
+            ...(pathname === "/" && { creator: { "@id": `${config.baseUrl}/#person` } }),
             alternateName:
                 config.alternatePersonName,
             description:

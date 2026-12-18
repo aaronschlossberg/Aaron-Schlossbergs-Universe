@@ -283,3 +283,48 @@ test("invalid metadata or templates fail before changing any page", async t => {
         });
     }
 });
+
+test("one personal identity connects the site, profile and article byline", async t => {
+    const id = `${baseConfig.baseUrl}/#person`;
+    const f = await fixture(t, {
+        "/": { ...page("Home", "Home description."), personDetails: true },
+        "/about-me/": { ...page("About", "Bio."), schemaType: "ProfilePage", personDetails: true, mainEntityId: id },
+        "/writing/": { ...page("Writing", "Essay."), article: { published: "2026-01-01" } }
+    });
+    assert.equal((await f.run()).code, 0);
+    for (const pathname of Object.keys(f.metadata)) {
+        const $ = load(await f.html(pathname));
+        const graph = JSON.parse($("script[type='application/ld+json']").text())["@graph"];
+        const people = graph.filter(node => node["@type"] === "Person");
+        assert.equal(people.length, 1);
+        const [person] = people;
+        assert.equal(person["@id"], id);
+        assert.equal(person.name, baseConfig.personName);
+        assert.equal(person.url, `${baseConfig.baseUrl}/about-me/`);
+        if (pathname === "/") assert.equal(graph.find(node => node["@type"] === "WebSite").creator["@id"], id);
+        if (pathname === "/writing/") assert.equal(graph.find(node => node["@type"] === "WebPage").author["@id"], id);
+        if (pathname === "/about-me/") {
+            assert.equal(graph.find(node => node["@type"] === "ProfilePage").mainEntity["@id"], id);
+            assert.equal(person.additionalName, "L.");
+            assert.ok(person.jobTitle.includes("Writer"));
+            assert.ok(person.sameAs.includes(baseConfig.links.linkedin));
+            assert.ok(!person.sameAs.includes(baseConfig.links.instagramWebsite));
+        }
+    }
+});
+
+test("a name clarification can stay visible without entering FAQ structured data", async t => {
+    const f = await fixture(t, {
+        "/": page("Home", "Home description."),
+        "/faq/": { ...page("FAQ", "Answers."), schemaType: "FAQPage" }
+    });
+    await f.put("faq/index.html", `<html><head></head><body><main>
+        <details id="one" data-faq-item><summary>Who?</summary><div data-faq-answer>Aaron</div></details>
+        <details id="two" data-faq-item data-omit-schema><summary>Same name?</summary><div data-faq-answer data-nosnippet>Different people.</div></details>
+    </main></body></html>`);
+    assert.equal((await f.run()).code, 0);
+    const $ = load(await f.html("/faq/"));
+    assert.equal($("#two [data-nosnippet]").text(), "Different people.");
+    const graph = JSON.parse($("script[type='application/ld+json']").text())["@graph"];
+    assert.deepEqual(graph.find(n => n["@type"] === "FAQPage").mainEntity.map(q => q.name), ["Who?"]);
+});

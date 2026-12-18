@@ -1,7 +1,7 @@
 {
     "/": {
-        "title": "Aaron Schlossberg’s Universe",
-        "description": "Explore Aaron L. Schlossberg’s work in computer science, entrepreneurship, writing, worldbuilding, education, art, and community building.",
+        "title": "Aaron L. Schlossberg | Web Developer, Writer & Entrepreneur",
+        "description": "Explore Aaron L. Schlossberg’s websites, fiction, and essays, including his work on Fiction2Reality, Mayvene, and the Backrooms.",
         "breadcrumbLabel": "Home",
         "mainEntityId": "https://www.aaronschlossberg.com/#person",
         "aboutPerson": true,
@@ -9,7 +9,7 @@
     },
     "/about-me/": {
         "title": "About Aaron L. Schlossberg | Aaron Schlossberg’s Universe",
-        "description": "Learn about Aaron L. Schlossberg’s background, interests, creative work, entrepreneurial projects, community leadership, and long-term vision.",
+        "description": "Aaron L. Schlossberg is a Connecticut web developer, writer, and entrepreneur. He co-founded Fiction2Reality and Mayvene.",
         "breadcrumbLabel": "About Me",
         "ogType": "profile",
         "schemaType": "ProfilePage",
@@ -934,6 +934,18 @@
         "description": "Explore Fiction2Reality, Aaron L. Schlossberg’s creative venture combining storytelling, 3D environments, film, and worldbuilding to reimagine fictional spaces.",
         "breadcrumbLabel": "Fiction2Reality",
         "schemaType": "AboutPage",
+        "mainEntityId": "https://www.fiction2reality.com/#organization",
+        "schemaNodes": [
+            {
+                "@type": "Organization",
+                "@id": "https://www.fiction2reality.com/#organization",
+                "name": "Fiction2Reality",
+                "url": "https://www.fiction2reality.com/",
+                "founder": {
+                    "@id": "https://www.aaronschlossberg.com/#person"
+                }
+            }
+        ],
         "image": {
             "url": "https://www.aaronschlossberg.com/assets/img/projects/fiction2reality/og-fiction2reality.png",
             "type": "image/png",
