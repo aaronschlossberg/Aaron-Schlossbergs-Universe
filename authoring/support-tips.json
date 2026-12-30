@@ -1,0 +1,24 @@
+[
+    {
+        "id": "venmo",
+        "title": "Venmo",
+        "description": "Find me on Venmo as",
+        "handle": "@aaronschlossberg",
+        "url": "https://venmo.com/u/aaronschlossberg",
+        "button": "Tip with Venmo",
+        "image_url": "/assets/img/support/venmo.svg",
+        "sort_order": 10,
+        "active": true
+    },
+    {
+        "id": "paypal",
+        "title": "PayPal",
+        "description": "Send a one-time tip through my PayPal.Me page.",
+        "handle": "",
+        "url": "https://paypal.me/AaronSchlossberg",
+        "button": "Tip with PayPal",
+        "image_url": "/assets/img/support/paypal.svg",
+        "sort_order": 20,
+        "active": true
+    }
+]

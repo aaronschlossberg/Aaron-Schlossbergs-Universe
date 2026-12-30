@@ -7,6 +7,8 @@
     <title>Site Desk | Aaron Schlossberg’s Universe</title>
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/admin/desk.css">
+    <link rel="stylesheet" href="/admin/support.css">
+    <script src="/assets/js/support-gift-labels.js"></script>
     <script type="module" src="/admin/desk.js"></script>
 </head>
 <body>
@@ -41,6 +43,7 @@
                 <button type="button" data-section="pages">Pages</button>
                 <button type="button" data-section="drafts">Drafts</button>
                 <button type="button" data-section="journal">Site Updates</button>
+                <button type="button" data-section="support">Support</button>
                 <button type="button" data-section="navigation">Navigation</button>
             </nav>
 
@@ -202,6 +205,91 @@
                             <button type="button" class="primary" id="publish-order">Publish order</button>
                         </header>
                         <ol class="ordered-list" id="order-rows"></ol>
+                    </section>
+
+                    <section id="support-manager" hidden aria-labelledby="manager-title">
+                        <header class="manager-heading">
+                            <h2 id="manager-title">Support</h2>
+                            <nav class="support-tools" aria-label="Support tools">
+                                <button type="button" data-support-tool="gifts" aria-controls="manager-content">Gift List</button>
+                                <button type="button" data-support-tool="tips" aria-controls="manager-content">Leave a Tip</button>
+                            </nav>
+                            <p id="manager-help" aria-live="polite"></p>
+                            <div class="manager-links" id="manager-links" hidden>
+                                <a id="manager-public" target="_blank" rel="noopener">View on Support</a>
+                                <a id="manager-throne" href="https://throne.com/aaronschlossberg" target="_blank" rel="noopener noreferrer">Open Throne wishlist</a>
+                            </div>
+                        </header>
+                        <div class="manager-layout" id="manager-content" hidden>
+                            <div class="manager-browser">
+                                <div class="panel-actions">
+                                    <button type="button" id="manager-add"></button>
+                                    <button type="button" id="manager-reload">Reload</button>
+                                </div>
+                                <label>Search<input type="search" id="manager-search" autocomplete="off"></label>
+                                <label>Visibility<select id="manager-filter"></select></label>
+                                <ul id="manager-list" class="entry-list"></ul>
+                                <p id="manager-empty" class="empty-list" hidden>No matches. Try another search or filter.</p>
+                            </div>
+                            <div class="manager-detail">
+                                <p id="manager-select" class="empty-list">Select an entry to edit it or add a new one.</p>
+                                <form id="manager-form" hidden>
+                                    <h3 id="manager-item"></h3>
+                                    <fieldset id="manager-fields">
+                                        <label><span id="manager-name">Title</span><input name="title" required></label>
+                                        <div id="gift-link">
+                                            <label>Throne gift URL<input name="throne_url" type="url" maxlength="2048" placeholder="https://throne.com/aaronschlossberg/item/…"></label>
+                                            <p class="field-hint" id="gift-link-hint"></p>
+                                        </div>
+                                        <label>Description<textarea name="description" rows="2"></textarea></label>
+                                        <fieldset id="tip-fields">
+                                            <label>Public payment ID or handle<input name="handle" maxlength="180" placeholder="@username"></label>
+                                            <label>Payment URL<input name="url" type="url" maxlength="2048" placeholder="https://…"></label>
+                                            <p class="field-hint">Leave the URL blank to let visitors copy the ID. Only enter details you’re comfortable publishing in Git history, even on inactive cards.</p>
+                                            <label>Button text<input name="button" maxlength="90"></label>
+                                        </fieldset>
+                                        <label><span id="manager-image">Image URL or site path</span><input name="image_url" maxlength="2048" placeholder="https://… or /assets/img/support/…"></label>
+                                        <fieldset id="gift-fields">
+                                            <div class="field-pair">
+                                                <label>Priority<select name="priority">
+                                                    <option value="1">1 · Most wanted</option>
+                                                    <option value="2">2 · Would love</option>
+                                                    <option value="3">3 · Nice to have</option>
+                                                </select></label>
+                                                <label>Quantity wanted<input type="number" name="quantity_wanted" min="1" max="99" required></label>
+                                            </div>
+                                            <label>Source stores<input name="source_stores" placeholder="Amazon | Barnes &amp; Noble"></label>
+                                            <label>Labels<input name="labels" placeholder="Books | Harry Potter"></label>
+                                            <p class="field-hint">Separate stores or labels with |. Choose a label below to add it.</p>
+                                            <select id="gift-label-picker" aria-label="Add an existing label"></select>
+                                            <label class="manager-check"><input type="checkbox" name="auto"> Use automatic labels and existing category/tags</label>
+                                            <p class="field-hint" id="gift-auto"></p>
+                                        </fieldset>
+                                        <div class="field-pair">
+                                            <label>Sort order<input type="number" min="-2147483648" max="2147483647" required name="sort_order"></label>
+                                            <label class="manager-check"><input type="checkbox" name="active"> Show on Support</label>
+                                        </div>
+                                        <p class="field-hint" id="manager-order"></p>
+                                    </fieldset>
+                                    <div id="manager-preview">
+                                        <span id="manager-initial" aria-hidden="true"></span>
+                                        <div>
+                                            <h3 id="manager-preview-title"></h3>
+                                            <p><span id="manager-copy"></span> <span id="manager-handle"></span></p>
+                                        </div>
+                                        <span id="manager-button"></span>
+                                    </div>
+                                    <a id="manager-link" target="_blank" rel="noopener noreferrer" hidden>Check destination ↗</a>
+                                    <div class="panel-actions">
+                                        <button class="primary" type="submit" id="manager-save"></button>
+                                        <button type="button" id="manager-toggle"></button>
+                                        <button type="button" id="manager-reset">Cancel</button>
+                                        <button type="button" id="manager-remove" class="danger quiet"></button>
+                                    </div>
+                                    <p class="manager-result" role="status"></p>
+                                </form>
+                            </div>
+                        </div>
                     </section>
 
                     <section id="journal" hidden>

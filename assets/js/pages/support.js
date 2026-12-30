@@ -721,7 +721,29 @@
         }
     }
 
+    function bindPaymentButtons() {
+        for (const button of document.querySelectorAll("[data-copy-payment]")) {
+            const handle = button.closest("article").querySelector(".bold-text");
+            if (!handle || !navigator.clipboard?.writeText) continue;
+            const label = button.textContent;
+            let timer;
+            button.hidden = false;
+            button.setAttribute("aria-live", "polite");
+            button.addEventListener("click", async () => {
+                clearTimeout(timer);
+                try {
+                    await navigator.clipboard.writeText(handle.textContent);
+                    button.textContent = "Payment ID copied";
+                } catch {
+                    button.textContent = "Select and copy the ID above";
+                }
+                timer = setTimeout(() => { button.textContent = label; }, 3000);
+            });
+        }
+    }
+
     async function init() {
+        bindPaymentButtons();
         bindEvents();
         updateSeasonalNote();
 

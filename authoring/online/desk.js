@@ -1,3 +1,4 @@
+import { supportManager } from "./support.js";
 import { createBodyEditor } from "./body-editor.js";
 
 const $ = id => document.getElementById(id);
@@ -59,7 +60,7 @@ async function api(viewOrInput, query = {}) {
 }
 
 function workPanel(id) {
-    for (const name of ["selection", "editor", "ordering", "navigation", "journal"]) $(name).hidden = id !== name;
+    for (const name of ["selection", "editor", "ordering", "navigation", "journal", "support-manager"]) $(name).hidden = id !== name;
 }
 
 function canLeave() {
@@ -86,7 +87,7 @@ async function run(operation) {
 
 function renderCatalog() {
     const { section, catalog: content, route } = state;
-    if (section === "navigation" || section === "journal" || !content) return;
+    if (!sectionInfo[section] || !content) return;
     $("catalog-title").textContent = sectionInfo[section].label;
     $("new-entry").hidden = !sectionInfo[section].type;
     $("new-entry").textContent = sectionInfo[section].add || "";
@@ -373,7 +374,10 @@ function saveJournal(remove) {
 journalForm.onsubmit = event => { event.preventDefault(); saveJournal(false); };
 $("journal-remove").onclick = () => saveJournal(true);
 
+const manager = supportManager({ api, state, canLeave, run, setDirty, status, resultStatus });
+
 async function showSection(section) {
+    const support = section === "support";
     const journal = section === "journal";
     if (journal) openJournal(await api("journal"));
     const menu = section === "navigation" ? await api("navigation") : null;
@@ -381,17 +385,18 @@ async function showSection(section) {
     state.menu = menu;
     state.route = "";
     state.dirty = false;
-    $("catalog").hidden = Boolean(menu || journal);
-    $("workspace").classList.toggle("menu-only", Boolean(menu || journal));
+    $("catalog").hidden = Boolean(menu || journal || support);
+    $("workspace").classList.toggle("menu-only", Boolean(menu || journal || support));
     $("catalog-search").value = "";
     for (const button of sectionButtons) {
         if (button.dataset.section === section) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
     }
     if (menu) renderMenu();
-    workPanel(journal ? "journal" : menu ? "navigation" : "selection");
+    workPanel(support ? "support-manager" : journal ? "journal" : menu ? "navigation" : "selection");
     renderCatalog();
     status("");
+    if (support) await manager.enter();
 }
 
 for (const button of sectionButtons) {

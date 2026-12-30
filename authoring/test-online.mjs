@@ -294,3 +294,74 @@ test("the online toolbar prepares footnotes and equations and publishes draft im
     assert.equal(updated("main math").length, 1);
     assert.equal(fixture.lastCommit().updates.has(url.slice(1)), false);
 });
+test("Site Desk publishes tip cards with safe destinations, escaped text and revision checks", async context => {
+    mockIdentity(context);
+    const { git, files } = fixtures();
+    const service = makeHandler({ env, makeGit: () => git, makeStore: () => ({}) });
+    const cookie = "__Host-asu-desk-session=approved";
+    const read = async () => (await service(request("/admin/api?view=tips", { cookie }))).json();
+    const write = input => service(request("/admin/api", { input: { action: "tips", ...input }, cookie }));
+    const initial = await read();
+    const row = {
+        title: "Test <card>", url: "", handle: "public@example.test", active: true,
+        description: "One / two", sort_order: -10, button: "", image_url: ""
+    };
+    const input = { op: "add", revision: initial.revision, row };
+    for (const invalid of [{ url: "javascript:alert(1)" }, { image_url: "//example.test/icon" }, { handle: "" }]) {
+        assert.equal((await write({ ...input, row: { ...row, ...invalid } })).status, 400);
+    }
+    const added = await (await write(input)).json();
+    const id = added.selected;
+    assert.ok(id);
+    const page = () => load(files.get("support/index.html"));
+    const first = page()("#leave-a-tip article").first();
+    assert.equal(first.find("h3").text(), "Test <card>");
+    assert.equal(first.find("p").text(), "One/two public@example.test");
+    assert.equal(first.find("[data-copy-payment]").length, 1);
+    assert.equal((await write(input)).status, 409);
+    const change = async (op, row) => (await write({ op, id, row, revision: (await read()).revision })).json();
+    await change("edit", { ...row, url: "https://example.test/pay?a=1&b=2" });
+    assert.equal(page()("#leave-a-tip article a").first().attr("href"), "https://example.test/pay?a=1&b=2");
+    await change("deactivate");
+    assert.equal(page()("#leave-a-tip article").length, initial.rows.filter(r => r.active).length);
+    await change("restore");
+    assert.equal(page()("#leave-a-tip article").first().find("h3").text(), row.title);
+    await change("delete");
+    assert.deepEqual((await read()).rows, initial.rows);
+    assert.equal(page()("#gift-list").length, 1);
+});
+
+test("gift actions require the approved session, accept item URLs and surface conflicts", async context => {
+    const cookie = "__Host-asu-desk-session=approved";
+    const service = makeHandler({ env, makeGit: () => ({}), makeStore: () => ({}) });
+    const calls = [];
+    context.mock.method(globalThis, "fetch", async (url, options) => {
+        assert.equal(options.headers.authorization, "Bearer approved");
+        if (url.endsWith("/auth/v1/user")) return Response.json({
+            email, email_confirmed_at: "2026-01-01", identities: [{ provider: "google", identity_data: { email, email_verified: true } }]
+        });
+        assert.equal(url, env.SITE_DESK_SUPABASE_URL + "/rest/v1/rpc/site_desk_gifts");
+        const { payload } = JSON.parse(options.body);
+        calls.push(payload);
+        if (payload.op === "purge") return Response.json({ code: "23503" }, { status: 409 });
+        return Response.json({ rows: [] });
+    });
+    assert.equal((await service(request("/admin/api?view=gifts"))).status, 401);
+    assert.equal((await service(request("/admin/api?view=gifts", { cookie }))).status, 200);
+    const write = input => service(request("/admin/api", { input: { action: "gifts", ...input }, cookie }));
+    const id = "11111111-2222-4333-8444-555555555555";
+    const row = {
+        title: "A / B", description: "", image_url: "", active: true, labels: null, source_stores: [],
+        priority: 2, quantity_wanted: 1, sort_order: 3, throne_url: "https://www.throne.com/owner/item/" + id + "/?ref=share"
+    };
+    assert.equal((await write({ op: "add", row })).status, 200);
+    assert.equal(calls.at(-1).row.throne_url, "https://throne.com/owner/item/" + id);
+    assert.equal(calls.at(-1).row.title, "A/B");
+    for (const invalid of [{ quantity_wanted: 0 }, { throne_url: "https://throne.com/owner" }, { priority: 4 }]) {
+        assert.equal((await write({ op: "add", row: { ...row, ...invalid } })).status, 400);
+    }
+    assert.equal(calls.length, 2);
+    const response = await write({ op: "purge", id, revision: "2026-12-30T00:00:00Z" });
+    assert.equal(response.status, 409);
+    assert.match((await response.json()).error, /claim history/);
+});

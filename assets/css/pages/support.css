@@ -190,6 +190,7 @@
     --card-row-gap: 1rem;
 }
 
+.support-option-grid:has(> :nth-child(3)),
 .support-small-card-grid,
 .support-gift-grid {
     --card-row-columns: 3;
@@ -206,7 +207,8 @@
 
 .support-option-card {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     gap: 1rem;
     align-items: start;
     padding: 1.35rem;
@@ -245,6 +247,9 @@
 }
 
 .support-option-mark {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
     display: inline-grid;
     width: 3.25rem;
     height: 3.25rem;

@@ -81,8 +81,12 @@ async function approvedUser(config, token) {
     return { email };
 }
 
+export function sessionToken(request) {
+    return cookie(request, TOKEN);
+}
+
 export function requireAdmin(request, config) {
-    return approvedUser(config, cookie(request, TOKEN));
+    return approvedUser(config, sessionToken(request));
 }
 
 export function requireSameOrigin(request, config) {

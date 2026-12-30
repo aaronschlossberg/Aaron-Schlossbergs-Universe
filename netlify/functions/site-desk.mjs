@@ -1,3 +1,4 @@
+import { gifts, tips } from "../site-desk/support.mjs";
 import { journalPath, validateJournal } from "../../authoring/journal.mjs";
 import { createHash } from "node:crypto";
 const journalRevision = text => createHash("sha256").update(text).digest("hex");
@@ -63,8 +64,10 @@ async function commit(git, site, description, changes) {
     return { commit: result, changed: Boolean(result) };
 }
 
-async function readApi(url, git, store) {
+async function readApi(url, git, store, request, settings) {
     const view = url.searchParams.get("view");
+    if (view === "gifts") return json(await gifts(request, settings));
+    if (view === "tips") return json(await tips(git));
     const site = await snapshot(git);
     if (view === "journal") {
         const source = await site.read(journalPath);
@@ -94,7 +97,7 @@ async function readApi(url, git, store) {
     throw new DeskError("This Site Desk view does not exist.", 404);
 }
 
-async function writeApi(request, git, store) {
+async function writeApi(request, git, store, settings) {
     if (!(request.headers.get("content-type") || "").startsWith("application/json")) {
         throw new DeskError("Site Desk accepts JSON requests.", 415);
     }
@@ -108,6 +111,8 @@ async function writeApi(request, git, store) {
         throw new DeskError("This Site Desk request is invalid.");
     }
 
+    if (input.action === "gifts") return json(await gifts(request, settings, input));
+    if (input.action === "tips") return json(await tips(git, input));
     const site = await snapshot(git);
     if (input.action === "journal") {
         const source = await site.read(journalPath);
@@ -212,8 +217,8 @@ export function makeHandler({
             }
             const git = makeGit(settings);
             return request.method === "GET"
-                ? await readApi(url, git, store)
-                : await writeApi(request, git, store);
+                ? await readApi(url, git, store, request, settings)
+                : await writeApi(request, git, store, settings);
         } catch (error) {
             if (error instanceof DeskError) return json({ error: error.message }, error.status);
             console.error("Site Desk request failed:", error.name);
